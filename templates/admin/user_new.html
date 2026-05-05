@@ -1,0 +1,101 @@
+{% extends "admin/base.html" %}
+{% block title %}Novo Cliente{% endblock %}
+{% block page_title %}Cadastrar Cliente{% endblock %}
+
+{% block content %}
+<div class="p-4 lg:p-6 max-w-lg">
+    <div class="card p-6 space-y-5">
+        <div>
+            <h2 class="text-base font-bold text-white">Dados do Cliente</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Crie manualmente um acesso de cliente</p>
+        </div>
+
+        <div id="error-msg" class="hidden bg-red-900/40 border border-red-700 rounded-lg px-4 py-3 text-sm text-red-300"></div>
+        <div id="success-msg" class="hidden bg-emerald-900/40 border border-emerald-700 rounded-lg px-4 py-3 text-sm text-emerald-300"></div>
+
+        <div class="space-y-4">
+            <div>
+                <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">Nome Completo</label>
+                <input type="text" id="name" placeholder="João da Silva"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm placeholder-slate-600 focus:border-blue-500 outline-none transition-colors">
+            </div>
+            <div>
+                <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">E-mail</label>
+                <input type="email" id="email" placeholder="joao@email.com"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm placeholder-slate-600 focus:border-blue-500 outline-none transition-colors">
+            </div>
+            <div>
+                <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">Senha</label>
+                <input type="password" id="password" placeholder="Mínimo 6 caracteres"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm placeholder-slate-600 focus:border-blue-500 outline-none transition-colors">
+            </div>
+            <div>
+                <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">Plano</label>
+                <select id="plan_id"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:border-blue-500 outline-none transition-colors">
+                    {% for plan in plans %}
+                    <option value="{{ plan.id }}">{{ plan.name }} — {% if plan.price > 0 %}R$ {{ "%.2f"|format(plan.price) }}/mês{% else %}Gratuito{% endif %}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">Créditos Iniciais</label>
+                <input type="number" id="credits" value="10" min="0"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:border-blue-500 outline-none transition-colors">
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3 pt-2">
+            <button onclick="createUser()" id="btn-create"
+                class="flex-1 btn-primary text-white font-semibold py-3 rounded-xl text-sm">
+                Cadastrar Cliente
+            </button>
+            <a href="/admin/users" class="px-4 py-3 rounded-xl border border-slate-700 text-slate-400 hover:text-white text-sm font-medium transition-colors">
+                Cancelar
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function createUser() {
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const plan_id = document.getElementById('plan_id').value;
+    const credits = parseInt(document.getElementById('credits').value) || 0;
+    const errEl = document.getElementById('error-msg');
+    const okEl = document.getElementById('success-msg');
+    errEl.classList.add('hidden');
+    okEl.classList.add('hidden');
+
+    if (!name || !email || !password) {
+        errEl.textContent = 'Preencha todos os campos obrigatórios.';
+        errEl.classList.remove('hidden');
+        return;
+    }
+    if (password.length < 6) {
+        errEl.textContent = 'A senha deve ter pelo menos 6 caracteres.';
+        errEl.classList.remove('hidden');
+        return;
+    }
+
+    const btn = document.getElementById('btn-create');
+    btn.disabled = true; btn.textContent = 'Criando...';
+
+    const resp = await adminFetch('/api/admin/users/create', 'POST', { name, email, password, plan_id: parseInt(plan_id), credits });
+    const data = await resp.json();
+    btn.disabled = false; btn.textContent = 'Cadastrar Cliente';
+
+    if (resp.ok) {
+        okEl.textContent = `Cliente "${name}" criado com sucesso!`;
+        okEl.classList.remove('hidden');
+        setTimeout(() => window.location.href = '/admin/users', 1500);
+    } else {
+        errEl.textContent = data.detail || 'Erro ao criar cliente.';
+        errEl.classList.remove('hidden');
+    }
+}
+</script>
+{% endblock %}

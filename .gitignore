@@ -1,0 +1,34 @@
+# Credenciais e dados sensíveis — NUNCA commitar
+.env
+*.db
+*.sqlite
+*.sqlite3
+
+# Ambiente virtual Python
+venv/
+env/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Logs
+*.log
+logs/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build / dist
+dist/
+build/
+*.egg-info/

@@ -1,0 +1,735 @@
+{% extends "base.html" %}
+{% block title %}Nova Análise{% endblock %}
+{% block page_title %}Análise OSINT{% endblock %}
+
+{% block content %}
+<div class="p-4 lg:p-6" x-data="analyzeApp()" x-init="init()">
+    <div class="grid lg:grid-cols-5 gap-5">
+
+        <!-- ── Painel esquerdo: formulário ─────────────────────── -->
+        <div class="lg:col-span-2 space-y-4">
+            <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5">
+                <h2 class="font-bold text-white mb-1">Analisar Perfil</h2>
+                <p class="text-slate-500 text-xs mb-5">Digite o @ do perfil para análise completa</p>
+
+                <!-- Plataforma -->
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Plataforma</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <!-- Instagram -->
+                        <button type="button" @click="form.platform = 'instagram'"
+                            :class="form.platform === 'instagram' ? 'border-pink-600 bg-pink-950/40 text-pink-300' : 'border-slate-700 text-slate-400 hover:border-slate-600'"
+                            class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border font-medium text-sm transition-all">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                            Instagram
+                        </button>
+                        <!-- Twitter/X -->
+                        <button type="button" @click="form.platform = 'twitter'"
+                            :class="form.platform === 'twitter' ? 'border-sky-600 bg-sky-950/40 text-sky-300' : 'border-slate-700 text-slate-400 hover:border-slate-600'"
+                            class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border font-medium text-sm transition-all">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                            Twitter/X
+                        </button>
+                        <!-- YouTube -->
+                        <button type="button" @click="form.platform = 'youtube'"
+                            :class="form.platform === 'youtube' ? 'border-red-600 bg-red-950/40 text-red-300' : 'border-slate-700 text-slate-400 hover:border-slate-600'"
+                            class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border font-medium text-sm transition-all">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                            YouTube
+                        </button>
+                        <!-- TikTok -->
+                        <button type="button" @click="form.platform = 'tiktok'"
+                            :class="form.platform === 'tiktok' ? 'border-teal-500 bg-teal-950/40 text-teal-300' : 'border-slate-700 text-slate-400 hover:border-slate-600'"
+                            class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border font-medium text-sm transition-all">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+                            TikTok
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Username -->
+                <div class="mb-5">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                        <span x-text="form.platform === 'youtube' ? 'Canal (@handle ou nome)' : 'Username'"></span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 text-sm font-medium pointer-events-none">@</span>
+                        <input type="text" x-model="form.username" @keydown.enter="runAnalysis"
+                            :placeholder="form.platform === 'youtube' ? 'MrBeast ou UCX6OQ3...' : 'mourafuseti'"
+                            class="w-full pl-8 pr-4 py-3 bg-slate-900/80 border border-slate-700/50 focus:border-violet-600 focus:ring-2 focus:ring-violet-600/20 rounded-xl text-white placeholder-slate-500 text-sm outline-none transition-all">
+                    </div>
+                </div>
+
+                <!-- Créditos -->
+                <div class="flex items-center gap-2 bg-slate-900/40 border border-slate-700/30 rounded-xl px-3 py-2 mb-4">
+                    <svg class="w-4 h-4 text-violet-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="text-xs text-slate-400">1 crédito por análise · <span class="text-white font-bold" x-text="credits"></span> disponíveis</span>
+                </div>
+
+                <button @click="runAnalysis"
+                    :disabled="loading || !form.username || !form.platform || credits <= 0"
+                    class="w-full bg-gradient-to-r from-violet-700 to-purple-700 hover:from-violet-600 hover:to-purple-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all">
+                    <svg x-show="loading" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                    <svg x-show="!loading" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <span x-text="loading ? loadingStep : (credits <= 0 ? 'Sem créditos' : 'Analisar Perfil')"></span>
+                </button>
+
+                <div x-show="credits <= 0 && !loading" class="mt-3 text-center">
+                    <a href="/plans" class="text-violet-400 text-xs hover:underline">Comprar mais créditos →</a>
+                </div>
+            </div>
+
+            <!-- Erro -->
+            <div x-show="error" x-cloak class="bg-red-950/50 border border-red-800/50 rounded-2xl p-4 flex items-start gap-3">
+                <svg class="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div>
+                    <p class="text-red-300 text-sm font-medium">Erro na análise</p>
+                    <p class="text-red-400/80 text-xs mt-1" x-text="error"></p>
+                </div>
+            </div>
+
+            <!-- Dicas -->
+            <div x-show="!result && !loading" class="bg-slate-800/40 border border-slate-700/30 rounded-2xl p-5">
+                <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">O que analisamos</h3>
+                <ul class="space-y-2 text-xs text-slate-500">
+                    <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">•</span> Seguidores, seguindo e posts</li>
+                    <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">•</span> Score de credibilidade (0-100)</li>
+                    <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">•</span> Taxa de engajamento estimada</li>
+                    <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">•</span> Detecção de seguidores comprados</li>
+                    <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">•</span> Tier do influenciador (Nano → Mega)</li>
+                    <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">•</span> Relatório completo gerado por IA</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ── Painel direito: resultados ───────────────────────── -->
+        <div class="lg:col-span-3 space-y-4">
+
+            <!-- Loading -->
+            <div x-show="loading" class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-10 text-center">
+                <div class="flex flex-col items-center gap-4">
+                    <div class="relative">
+                        <div class="w-16 h-16 rounded-full border-4 border-slate-700"></div>
+                        <div class="absolute inset-0 w-16 h-16 rounded-full border-4 border-violet-600 border-t-transparent animate-spin"></div>
+                    </div>
+                    <div>
+                        <p class="text-white font-medium" x-text="loadingStep"></p>
+                        <p class="text-slate-500 text-sm mt-1">Processando dados públicos...</p>
+                    </div>
+                    <div class="flex gap-1">
+                        <div class="w-2 h-2 bg-violet-600 rounded-full animate-bounce" style="animation-delay:0s"></div>
+                        <div class="w-2 h-2 bg-violet-600 rounded-full animate-bounce" style="animation-delay:.15s"></div>
+                        <div class="w-2 h-2 bg-violet-600 rounded-full animate-bounce" style="animation-delay:.3s"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty state -->
+            <div x-show="!result && !loading && !error" class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-12 text-center">
+                <div class="w-20 h-20 rounded-2xl bg-slate-700/50 flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-10 h-10 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+                <h3 class="text-white font-semibold mb-2">Pronto para analisar</h3>
+                <p class="text-slate-500 text-sm">Selecione a plataforma, digite o username e clique em Analisar.</p>
+            </div>
+
+            <!-- ── RESULTADOS ─────────────────────────────────────── -->
+            <template x-if="result">
+                <div class="space-y-4">
+
+                    <!-- ① Card principal do perfil -->
+                    <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl overflow-hidden">
+                        <!-- Banner gradiente por plataforma -->
+                        <div class="h-16 w-full"
+                             :class="{
+                                'bg-gradient-to-r from-purple-900 via-pink-900 to-orange-900': result.profile.platform === 'instagram',
+                                'bg-gradient-to-r from-slate-900 via-sky-900 to-slate-900': result.profile.platform === 'twitter',
+                                'bg-gradient-to-r from-red-950 via-red-900 to-slate-900': result.profile.platform === 'youtube',
+                                'bg-gradient-to-r from-slate-900 via-teal-900 to-slate-900': result.profile.platform === 'tiktok'
+                             }">
+                        </div>
+                        <div class="px-5 pb-5">
+                            <!-- Avatar + info principal -->
+                            <div class="flex items-end gap-4 -mt-8 mb-4">
+                                <div class="relative">
+                                    <img x-show="result.profile.profile_pic"
+                                         :src="'/api/proxy/image?url=' + encodeURIComponent(result.profile.profile_pic)"
+                                         @error="$el.style.display='none'; $refs.avatarFallback.style.display='flex'"
+                                         class="w-20 h-20 rounded-2xl object-cover border-4 border-slate-800 bg-slate-700">
+                                    <div x-ref="avatarFallback"
+                                         :style="result.profile.profile_pic ? 'display:none' : 'display:flex'"
+                                         class="w-20 h-20 rounded-2xl border-4 border-slate-800 bg-gradient-to-br from-violet-600 to-purple-700 items-center justify-center">
+                                        <span class="text-white font-black text-3xl" x-text="(result.profile.username||'?')[0].toUpperCase()"></span>
+                                    </div>
+                                    <!-- Verified badge -->
+                                    <div x-show="result.profile.is_verified"
+                                         class="absolute -bottom-1 -right-1 w-6 h-6 bg-blue-500 rounded-full border-2 border-slate-800 flex items-center justify-center">
+                                        <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                    </div>
+                                </div>
+                                <div class="flex-1 min-w-0 pb-1">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <h3 class="font-black text-white text-xl" x-text="'@' + result.profile.username"></h3>
+                                        <span x-show="result.profile.is_verified"
+                                              class="text-xs bg-blue-900/50 text-blue-300 border border-blue-800 px-2 py-0.5 rounded-full font-medium">✓ Verificado</span>
+                                        <span x-show="result.profile.is_private"
+                                              class="text-xs bg-amber-900/50 text-amber-300 border border-amber-800 px-2 py-0.5 rounded-full font-medium">🔒 Privado</span>
+                                        <span :class="{
+                                            'bg-pink-900/50 text-pink-300 border-pink-800': result.profile.platform === 'instagram',
+                                            'bg-sky-900/50 text-sky-300 border-sky-800': result.profile.platform === 'twitter',
+                                            'bg-red-900/50 text-red-300 border-red-800': result.profile.platform === 'youtube',
+                                            'bg-teal-900/50 text-teal-300 border-teal-800': result.profile.platform === 'tiktok'
+                                        }"
+                                              class="text-xs px-2 py-0.5 rounded-full border font-medium capitalize" x-text="result.profile.platform"></span>
+                                    </div>
+                                    <p x-show="result.profile.display_name" class="text-slate-300 text-sm font-medium mt-0.5" x-text="result.profile.display_name"></p>
+                                </div>
+                                <div class="text-right pb-1 flex-shrink-0">
+                                    <div class="text-xs text-slate-500 mb-0.5">Créditos</div>
+                                    <div class="text-2xl font-black text-violet-400" x-text="result.credits_remaining"></div>
+                                </div>
+                            </div>
+
+                            <!-- Bio -->
+                            <p x-show="result.profile.bio" class="text-slate-300 text-sm leading-relaxed mb-4 bg-slate-900/40 rounded-xl px-4 py-3 border border-slate-700/30" x-text="result.profile.bio"></p>
+
+                            <!-- Infos extra -->
+                            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 mb-4">
+                                <span x-show="result.profile.account_tier"
+                                      class="flex items-center gap-1 font-semibold text-violet-400">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                                    <span x-text="result.profile.account_tier + ' Influencer'"></span>
+                                </span>
+                                <span x-show="result.profile.category"
+                                      class="flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                                    <span x-text="result.profile.category"></span>
+                                </span>
+                                <span x-show="result.profile.external_url" class="flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                                    <a :href="result.profile.external_url" target="_blank" class="text-violet-400 hover:underline truncate max-w-40" x-text="result.profile.external_url"></a>
+                                </span>
+                                <a :href="result.profile.profile_url" target="_blank" class="flex items-center gap-1 text-slate-400 hover:text-violet-400 transition-colors ml-auto">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                    Ver perfil original
+                                </a>
+                            </div>
+
+                            <!-- Stats principais -->
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="bg-slate-900/60 rounded-xl p-3 text-center border border-slate-700/30">
+                                    <div class="text-violet-400 font-black text-2xl" x-text="formatNum(result.profile.followers)"></div>
+                                    <div class="text-xs text-slate-500 mt-0.5"
+                                         x-text="result.profile.platform === 'youtube' ? 'Inscritos' : 'Seguidores'"></div>
+                                </div>
+                                <div class="bg-slate-900/60 rounded-xl p-3 text-center border border-slate-700/30"
+                                     x-show="result.profile.platform !== 'youtube'">
+                                    <div class="text-purple-400 font-black text-2xl" x-text="formatNum(result.profile.following)"></div>
+                                    <div class="text-xs text-slate-500 mt-0.5">Seguindo</div>
+                                </div>
+                                <!-- YouTube: Total de Visualizações no lugar de "Seguindo" -->
+                                <div class="bg-slate-900/60 rounded-xl p-3 text-center border border-slate-700/30"
+                                     x-show="result.profile.platform === 'youtube'">
+                                    <div class="text-red-400 font-black text-2xl" x-text="formatNum(result.profile.total_views || 0)"></div>
+                                    <div class="text-xs text-slate-500 mt-0.5">Visualizações</div>
+                                </div>
+                                <div class="bg-slate-900/60 rounded-xl p-3 text-center border border-slate-700/30">
+                                    <div class="text-pink-400 font-black text-2xl" x-text="formatNum(result.profile.posts_count)"></div>
+                                    <div class="text-xs text-slate-500 mt-0.5"
+                                         x-text="result.profile.platform === 'youtube' ? 'Vídeos' : (result.profile.platform === 'tiktok' ? 'Vídeos' : 'Posts')"></div>
+                                </div>
+                            </div>
+                            <!-- TikTok: Total de Likes -->
+                            <div x-show="result.profile.platform === 'tiktok'" class="mt-3 bg-slate-900/60 rounded-xl p-3 text-center border border-teal-800/30">
+                                <div class="text-teal-400 font-black text-2xl" x-text="formatNum(result.profile.total_likes || 0)"></div>
+                                <div class="text-xs text-slate-500 mt-0.5">Total de Likes</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ② Métricas analíticas -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" x-data="{warningCount: result.anomalies.filter(a=>a.type==='warning').length}">
+                        <!-- Score de Credibilidade -->
+                        <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-4 text-center col-span-2 lg:col-span-1">
+                            <div class="relative w-20 h-20 mx-auto mb-2">
+                                <svg class="w-20 h-20 -rotate-90" viewBox="0 0 36 36">
+                                    <circle cx="18" cy="18" r="15.9" fill="none" stroke="#1e293b" stroke-width="3"/>
+                                    <circle cx="18" cy="18" r="15.9" fill="none"
+                                        :stroke="scoreColor(result.profile.credibility_score)"
+                                        stroke-width="3" stroke-linecap="round"
+                                        :stroke-dasharray="(result.profile.credibility_score || 0) + ' 100'"
+                                        stroke-dashoffset="0"/>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <span class="font-black text-lg" :class="scoreTextColor(result.profile.credibility_score)" x-text="result.profile.credibility_score || 0"></span>
+                                </div>
+                            </div>
+                            <div class="text-xs text-slate-400 font-semibold">Credibilidade</div>
+                            <div class="text-xs mt-0.5 font-bold"
+                                 :class="scoreTextColor(result.profile.credibility_score)"
+                                 x-text="scoreLabel(result.profile.credibility_score)"></div>
+                        </div>
+
+                        <!-- Engajamento -->
+                        <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-4">
+                            <div class="text-xs text-slate-500 mb-1">Engajamento Est.</div>
+                            <div class="text-2xl font-black text-emerald-400" x-text="(result.profile.engagement_rate || 0).toFixed(1) + '%'"></div>
+                            <div class="text-xs text-slate-600 mt-1" x-text="engagementLabel(result.profile.engagement_rate)"></div>
+                        </div>
+
+                        <!-- Ratio -->
+                        <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-4">
+                            <div class="text-xs text-slate-500 mb-1">Ratio Seg/Seg</div>
+                            <div class="text-2xl font-black text-blue-400" x-text="(result.profile.followers_following_ratio || 0).toFixed(1) + 'x'"></div>
+                            <div class="text-xs text-slate-600 mt-1" x-text="ratioLabel(result.profile.followers_following_ratio)"></div>
+                        </div>
+
+                        <!-- Tier -->
+                        <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-4">
+                            <div class="text-xs text-slate-500 mb-1">Nível</div>
+                            <div class="text-lg font-black text-amber-400" x-text="result.profile.account_tier || 'Nano'"></div>
+                            <div class="text-xs text-slate-600 mt-1" x-text="tierDesc(result.profile.account_tier)"></div>
+                        </div>
+                    </div>
+
+                    <!-- Linha extra: seg/post + alerta geral -->
+                    <div class="grid grid-cols-2 gap-3" x-show="result.profile.platform === 'instagram' || result.profile.platform === 'twitter'">
+                        <!-- Seguidores por post -->
+                        <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-4">
+                            <div class="text-xs text-slate-500 mb-1">Seg. por Post</div>
+                            <div class="text-2xl font-black"
+                                 :class="(result.profile.followers_per_post||0) < 12 ? 'text-red-400' : (result.profile.followers_per_post||0) < 20 ? 'text-amber-400' : 'text-emerald-400'"
+                                 x-text="(result.profile.followers_per_post || 0).toFixed(0) + 'x'"></div>
+                            <div class="text-xs mt-1"
+                                 :class="(result.profile.followers_per_post||0) < 12 ? 'text-red-600' : (result.profile.followers_per_post||0) < 20 ? 'text-amber-600' : 'text-emerald-600'"
+                                 x-text="(result.profile.followers_per_post||0) < 12 ? 'Suspeito' : (result.profile.followers_per_post||0) < 20 ? 'Baixo' : 'Saudável'"></div>
+                        </div>
+                        <!-- Risco de seguidores falsos -->
+                        <div class="rounded-2xl p-4 border"
+                             :class="fakeRiskColor(result.profile)">
+                            <div class="text-xs text-slate-500 mb-1">Risco Seg. Falsos</div>
+                            <div class="text-lg font-black" x-text="fakeRiskLabel(result.profile)"></div>
+                            <div class="text-xs mt-1 text-slate-600" x-text="fakeRiskDesc(result.profile)"></div>
+                        </div>
+                    </div>
+
+                    <!-- ②-b Alcance Mensal Estimado -->
+                    <div x-show="result.profile.platform === 'instagram' || result.profile.platform === 'twitter'" class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5">
+                        <div class="flex items-center gap-2 mb-4">
+                            <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                            <h3 class="font-semibold text-white text-sm">Alcance & Impressões Mensais <span class="text-slate-500 text-xs font-normal">(estimativa)</span></h3>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="bg-slate-900/60 rounded-xl p-3 text-center border border-slate-700/30">
+                                <div class="text-violet-400 font-black text-xl" x-text="formatNum(result.profile.estimated_monthly_reach || 0)"></div>
+                                <div class="text-xs text-slate-500 mt-0.5">Alcance Único/Mês</div>
+                                <div class="text-xs text-slate-600 mt-0.5">usuários distintos</div>
+                            </div>
+                            <div class="bg-slate-900/60 rounded-xl p-3 text-center border border-slate-700/30">
+                                <div class="text-blue-400 font-black text-xl" x-text="formatNum(result.profile.estimated_monthly_impressions || 0)"></div>
+                                <div class="text-xs text-slate-500 mt-0.5">Impressões/Mês</div>
+                                <div class="text-xs text-slate-600 mt-0.5">visualizações totais</div>
+                            </div>
+                            <div class="bg-slate-900/60 rounded-xl p-3 text-center border border-slate-700/30">
+                                <div class="text-emerald-400 font-black text-xl" x-text="(result.profile.avg_posts_per_month || 0).toFixed(1)"></div>
+                                <div class="text-xs text-slate-500 mt-0.5">Posts/Mês</div>
+                                <div class="text-xs text-slate-600 mt-0.5">frequência estimada</div>
+                            </div>
+                        </div>
+                        <div class="mt-3 bg-slate-900/30 rounded-lg px-3 py-2 flex items-start gap-2">
+                            <svg class="w-3.5 h-3.5 text-slate-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <p class="text-xs text-slate-600">Estimativas baseadas em benchmarks de alcance orgânico do Instagram (10–30% por post). Dados reais disponíveis apenas em Instagram Insights para contas Business.</p>
+                        </div>
+                    </div>
+
+                    <!-- ②-c Inteligência de Audiência -->
+                    <div x-show="result.profile.platform === 'instagram' || result.profile.platform === 'twitter'" class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5">
+                        <div class="flex items-center gap-2 mb-4">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <h3 class="font-semibold text-white text-sm">Inteligência de Audiência</h3>
+                        </div>
+                        <div class="space-y-3" x-data="{aud: result.profile.audience || {}}">
+
+                            <!-- Linha 1: Idioma + Mercado -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="bg-slate-900/50 rounded-xl px-4 py-3 border border-slate-700/30">
+                                    <div class="text-xs text-slate-500 mb-1.5">Idioma da Bio</div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xl" x-text="aud.language_flag || '🌐'"></span>
+                                        <div>
+                                            <div class="text-sm font-bold text-white" x-text="aud.language_name || '—'"></div>
+                                            <div class="text-xs text-slate-600" x-text="aud.language_code ? '(' + aud.language_code + ')' : ''"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-slate-900/50 rounded-xl px-4 py-3 border border-slate-700/30">
+                                    <div class="text-xs text-slate-500 mb-1.5">Mercado Primário</div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xl" x-text="aud.market_flag || '🌐'"></span>
+                                        <div>
+                                            <div class="text-sm font-bold text-white leading-tight" x-text="aud.primary_market || '—'"></div>
+                                            <div class="text-xs mt-0.5"
+                                                 :class="aud.market_confidence === 'Alta' ? 'text-emerald-600' : aud.market_confidence === 'Média' ? 'text-amber-600' : 'text-slate-600'"
+                                                 x-text="'Confiança ' + (aud.market_confidence || '—')"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Linha 2: Tipo de conta + Localização -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="bg-slate-900/50 rounded-xl px-4 py-3 border border-slate-700/30">
+                                    <div class="text-xs text-slate-500 mb-1">Tipo de Conta</div>
+                                    <div class="text-sm font-semibold text-violet-300" x-text="aud.account_type || '—'"></div>
+                                </div>
+                                <div class="bg-slate-900/50 rounded-xl px-4 py-3 border border-slate-700/30">
+                                    <div class="text-xs text-slate-500 mb-1">Localização</div>
+                                    <div class="flex items-center gap-1.5">
+                                        <svg class="w-3.5 h-3.5 text-slate-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        <span class="text-sm font-semibold"
+                                              :class="result.profile.location ? 'text-white' : 'text-slate-600'"
+                                              x-text="result.profile.location || 'Não informada'"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Linha 3: Nichos detectados -->
+                            <div class="bg-slate-900/50 rounded-xl px-4 py-3 border border-slate-700/30">
+                                <div class="text-xs text-slate-500 mb-2">Nichos Detectados <span class="text-slate-700">(análise da bio)</span></div>
+                                <div x-show="aud.niches && aud.niches.length > 0" class="flex flex-wrap gap-1.5">
+                                    <template x-for="niche in (aud.niches || [])" :key="niche">
+                                        <span class="text-xs bg-violet-900/40 border border-violet-700/50 text-violet-300 px-2.5 py-1 rounded-full font-medium" x-text="niche"></span>
+                                    </template>
+                                </div>
+                                <div x-show="!aud.niches || aud.niches.length === 0" class="text-sm text-slate-600">Nicho não identificado</div>
+                            </div>
+
+                            <!-- Linha 4: Hashtags da bio -->
+                            <div x-show="aud.hashtags && aud.hashtags.length > 0" class="bg-slate-900/50 rounded-xl px-4 py-3 border border-slate-700/30">
+                                <div class="text-xs text-slate-500 mb-2">Hashtags na Bio</div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <template x-for="tag in (aud.hashtags || [])" :key="tag">
+                                        <span class="text-xs bg-slate-800 border border-slate-700 text-slate-400 px-2 py-0.5 rounded-full" x-text="'#' + tag"></span>
+                                    </template>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- ②-d Métricas extras YouTube/TikTok -->
+                    <div x-show="result.profile.platform === 'youtube' || result.profile.platform === 'tiktok'" class="grid grid-cols-2 gap-3">
+                        <!-- YouTube: Média de views por vídeo -->
+                        <div x-show="result.profile.platform === 'youtube'" class="bg-slate-800/60 border border-red-900/30 rounded-2xl p-4">
+                            <div class="text-xs text-slate-500 mb-1">Média Views/Vídeo</div>
+                            <div class="text-2xl font-black text-red-400" x-text="formatNum(result.profile.avg_views_per_video || 0)"></div>
+                            <div class="text-xs text-slate-600 mt-1">por vídeo publicado</div>
+                        </div>
+                        <!-- YouTube: País -->
+                        <div x-show="result.profile.platform === 'youtube' && result.profile.country" class="bg-slate-800/60 border border-red-900/30 rounded-2xl p-4">
+                            <div class="text-xs text-slate-500 mb-1">País do Canal</div>
+                            <div class="text-2xl font-black text-red-300" x-text="result.profile.country || '—'"></div>
+                            <div class="text-xs text-slate-600 mt-1">localização registrada</div>
+                        </div>
+                        <!-- TikTok: Média de likes por vídeo -->
+                        <div x-show="result.profile.platform === 'tiktok'" class="bg-slate-800/60 border border-teal-900/30 rounded-2xl p-4">
+                            <div class="text-xs text-slate-500 mb-1">Média Likes/Vídeo</div>
+                            <div class="text-2xl font-black text-teal-400" x-text="formatNum(result.profile.avg_likes_per_video || 0)"></div>
+                            <div class="text-xs text-slate-600 mt-1">por vídeo publicado</div>
+                        </div>
+                        <!-- TikTok: Região -->
+                        <div x-show="result.profile.platform === 'tiktok' && result.profile.region" class="bg-slate-800/60 border border-teal-900/30 rounded-2xl p-4">
+                            <div class="text-xs text-slate-500 mb-1">Região</div>
+                            <div class="text-2xl font-black text-teal-300" x-text="result.profile.region || '—'"></div>
+                            <div class="text-xs text-slate-600 mt-1">localização registrada</div>
+                        </div>
+                    </div>
+
+                    <!-- ③ Gráfico -->
+                    <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-semibold text-white text-sm">Métricas Comparativas</h3>
+                            <div class="flex gap-2">
+                                <button @click="chartType='bar'" :class="chartType==='bar' ? 'bg-violet-700 text-white' : 'text-slate-400 hover:text-white'"
+                                    class="text-xs px-3 py-1.5 rounded-lg transition-colors" onclick="">Barras</button>
+                                <button @click="chartType='radar'; renderChart()" :class="chartType==='radar' ? 'bg-violet-700 text-white' : 'text-slate-400 hover:text-white'"
+                                    class="text-xs px-3 py-1.5 rounded-lg transition-colors">Radar</button>
+                            </div>
+                        </div>
+                        <div class="h-52">
+                            <canvas id="profileChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- ④ Anomalias -->
+                    <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5"
+                         x-data="{warns: result.anomalies.filter(a=>a.type==='warning').length, infos: result.anomalies.filter(a=>a.type==='info').length, oks: result.anomalies.filter(a=>a.type==='success').length}">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                <h3 class="font-semibold text-white text-sm">Detecção de Anomalias</h3>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span x-show="warns > 0" class="flex items-center gap-1 bg-red-950/60 border border-red-800/50 text-red-300 text-xs px-2 py-0.5 rounded-full font-semibold">
+                                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                                    <span x-text="warns + ' alerta' + (warns > 1 ? 's' : '')"></span>
+                                </span>
+                                <span x-show="oks > 0" class="flex items-center gap-1 bg-emerald-950/60 border border-emerald-800/50 text-emerald-300 text-xs px-2 py-0.5 rounded-full font-semibold">
+                                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                    <span x-text="oks + ' ok'"></span>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <template x-for="a in result.anomalies" :key="a.message">
+                                <div class="flex items-start gap-3 px-3.5 py-2.5 rounded-xl"
+                                     :class="{
+                                         'bg-amber-950/30 border border-amber-800/30': a.type==='warning',
+                                         'bg-blue-950/30 border border-blue-800/30': a.type==='info',
+                                         'bg-emerald-950/30 border border-emerald-800/30': a.type==='success'
+                                     }">
+                                    <span class="text-base flex-shrink-0 mt-0.5"
+                                          :class="{'text-amber-400': a.type==='warning', 'text-blue-400': a.type==='info', 'text-emerald-400': a.type==='success'}">
+                                        <template x-if="a.type==='warning'">⚠️</template>
+                                        <template x-if="a.type==='info'">ℹ️</template>
+                                        <template x-if="a.type==='success'">✅</template>
+                                    </span>
+                                    <span class="text-sm leading-relaxed"
+                                          :class="{'text-amber-300': a.type==='warning', 'text-blue-300': a.type==='info', 'text-emerald-300': a.type==='success'}"
+                                          x-text="a.message"></span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- ⑤ Relatório IA -->
+                    <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 bg-violet-600 rounded-lg flex items-center justify-center">
+                                    <span class="text-white text-xs font-black">AI</span>
+                                </div>
+                                <h3 class="font-semibold text-white text-sm">Relatório de Análise IA</h3>
+                            </div>
+                            <a :href="'/analysis/' + result.id" class="text-xs text-violet-400 hover:text-violet-300 flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                Relatório completo
+                            </a>
+                        </div>
+                        <div class="prose-dark" x-html="formatReport(result.ai_report)"></div>
+                    </div>
+
+                </div>
+            </template>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function analyzeApp() {
+    return {
+        form: { platform: 'instagram', username: '' },
+        loading: false,
+        loadingStep: 'Iniciando análise...',
+        result: null,
+        error: '',
+        credits: {{ user.credits }},
+        chart: null,
+        chartType: 'bar',
+
+        init() {},
+
+        formatNum(n) {
+            n = n || 0;
+            if (n >= 1_000_000) return (n/1_000_000).toFixed(1) + 'M';
+            if (n >= 1_000) return (n/1_000).toFixed(1) + 'K';
+            return n.toString();
+        },
+
+        scoreColor(s) {
+            if (!s) return '#475569';
+            if (s >= 75) return '#10b981';
+            if (s >= 50) return '#f59e0b';
+            return '#ef4444';
+        },
+        scoreTextColor(s) {
+            if (!s) return 'text-slate-500';
+            if (s >= 75) return 'text-emerald-400';
+            if (s >= 50) return 'text-amber-400';
+            return 'text-red-400';
+        },
+        scoreLabel(s) {
+            if (!s) return '—';
+            if (s >= 80) return 'Alta';
+            if (s >= 60) return 'Boa';
+            if (s >= 40) return 'Moderada';
+            return 'Baixa';
+        },
+        engagementLabel(e) {
+            if (!e) return '—';
+            if (e >= 6) return 'Excelente';
+            if (e >= 3) return 'Acima da média';
+            if (e >= 1) return 'Na média';
+            return 'Abaixo da média';
+        },
+        ratioLabel(r) {
+            if (!r) return '—';
+            if (r >= 10) return 'Muito alto';
+            if (r >= 3) return 'Saudável';
+            if (r >= 1) return 'Equilibrado';
+            return 'Suspeito';
+        },
+        tierDesc(t) {
+            const m = { 'Nano': '<1K', 'Micro': '1K-10K', 'Mid-tier': '10K-100K', 'Macro': '100K-1M', 'Mega': '>1M' };
+            return m[t] || '—';
+        },
+
+        // Risco de seguidores falsos (comprados)
+        fakeRiskLabel(p) {
+            const score = this._fakeRiskScore(p);
+            if (score >= 3) return 'Alto';
+            if (score >= 1) return 'Médio';
+            return 'Baixo';
+        },
+        fakeRiskColor(p) {
+            const score = this._fakeRiskScore(p);
+            if (score >= 3) return 'bg-red-950/50 border-red-800/50';
+            if (score >= 1) return 'bg-amber-950/50 border-amber-800/50';
+            return 'bg-emerald-950/30 border-emerald-800/30';
+        },
+        fakeRiskDesc(p) {
+            const score = this._fakeRiskScore(p);
+            if (score >= 3) return 'Múltiplos sinais detectados';
+            if (score >= 1) return 'Verificação recomendada';
+            return 'Sem indícios claros';
+        },
+        _fakeRiskScore(p) {
+            let score = 0;
+            const fpp = p.followers_per_post || (p.followers / Math.max(p.posts_count, 1));
+            const ratio = p.followers_following_ratio || (p.followers / Math.max(p.following, 1));
+            if (fpp < 12 && p.posts_count >= 80)  score += 2;
+            else if (fpp < 20 && p.posts_count >= 80) score += 1;
+            if (p.followers > 10000 && p.posts_count < 15) score += 3;
+            if (p.following > 5000) score += 2;
+            else if (p.following >= 400 && ratio < 5) score += 1;
+            if (ratio < 0.1 && p.followers > 1000) score += 2;
+            if (p.credibility_score && p.credibility_score < 40) score += 1;
+            return score;
+        },
+
+        formatReport(text) {
+            if (!text) return '<p class="text-slate-500 text-sm">Relatório não disponível.</p>';
+            return text
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+                .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+                .replace(/^[*-] (.+)$/gm, '<li>$1</li>')
+                .replace(/\n\n/g, '</p><p>')
+                .replace(/^(?!<[hpli])(.+)$/gm, m => m ? `<p>${m}</p>` : '');
+        },
+
+        async runAnalysis() {
+            if (!this.form.username || !this.form.platform || this.credits <= 0) return;
+            this.loading = true;
+            this.result = null;
+            this.error = '';
+            this.loadingStep = 'Buscando dados do perfil...';
+
+            const steps = [
+                [2500, 'Analisando métricas...'],
+                [5000, 'Calculando score de credibilidade...'],
+                [8000, 'Gerando relatório com IA (pode demorar)...'],
+            ];
+            const timers = steps.map(([d, m]) => setTimeout(() => { if (this.loading) this.loadingStep = m; }, d));
+
+            try {
+                const token = document.cookie.match(/access_token=([^;]+)/)?.[1];
+                const headers = { 'Content-Type': 'application/json' };
+                if (token) headers['Authorization'] = 'Bearer ' + token;
+
+                const resp = await fetch('/api/analyze', {
+                    method: 'POST', headers,
+                    body: JSON.stringify({ platform: this.form.platform, username: this.form.username })
+                });
+                const data = await resp.json();
+                if (!resp.ok) { this.error = data.detail || 'Erro ao realizar análise'; return; }
+
+                this.result = data;
+                this.credits = data.credits_remaining;
+                this.$nextTick(() => this.renderChart());
+            } catch (e) {
+                this.error = 'Erro de conexão. Verifique se o servidor está online.';
+            } finally {
+                timers.forEach(t => clearTimeout(t));
+                this.loading = false;
+            }
+        },
+
+        renderChart() {
+            const ctx = document.getElementById('profileChart');
+            if (!ctx || !this.result) return;
+            if (this.chart) this.chart.destroy();
+            const p = this.result.profile;
+
+            if (this.chartType === 'radar') {
+                this.chart = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Credibilidade', 'Engajamento', 'Ratio', 'Posts', 'Alcance'],
+                        datasets: [{
+                            label: '@' + p.username,
+                            data: [
+                                p.credibility_score || 0,
+                                Math.min((p.engagement_rate || 0) * 10, 100),
+                                Math.min((p.followers_following_ratio || 0) * 10, 100),
+                                Math.min((p.posts_count || 0) / 10, 100),
+                                Math.min(Math.log10(Math.max(p.followers, 1)) * 20, 100),
+                            ],
+                            backgroundColor: 'rgba(139, 92, 246, 0.15)',
+                            borderColor: 'rgba(139, 92, 246, 0.8)',
+                            pointBackgroundColor: '#8b5cf6',
+                            borderWidth: 2,
+                        }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            r: {
+                                min: 0, max: 100,
+                                grid: { color: 'rgba(71,85,105,0.3)' },
+                                ticks: { color: '#64748b', font: { size: 9 }, backdropColor: 'transparent' },
+                                pointLabels: { color: '#94a3b8', font: { size: 10 } }
+                            }
+                        }
+                    }
+                });
+            } else {
+                this.chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Seguidores', 'Seguindo', 'Posts'],
+                        datasets: [{
+                            data: [p.followers, p.following, p.posts_count],
+                            backgroundColor: ['rgba(139,92,246,.7)', 'rgba(168,85,247,.7)', 'rgba(236,72,153,.7)'],
+                            borderColor: ['#8b5cf6', '#a855f7', '#ec4899'],
+                            borderWidth: 1, borderRadius: 8,
+                        }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { color: 'rgba(71,85,105,.3)' }, ticks: { color: '#94a3b8' } },
+                            y: { grid: { color: 'rgba(71,85,105,.3)' }, ticks: { color: '#94a3b8' } }
+                        }
+                    }
+                });
+            }
+        }
+    }
+}
+</script>
+{% endblock %}

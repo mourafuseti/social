@@ -1,0 +1,275 @@
+{% extends "admin/base.html" %}
+{% block title %}Configurações{% endblock %}
+{% block page_title %}Configurações do Sistema{% endblock %}
+
+{% block content %}
+<div class="p-4 lg:p-6 space-y-6 max-w-2xl">
+
+    <!-- Instagram Session -->
+    <div class="card p-6 space-y-4">
+        <div class="flex items-center gap-3 pb-2 border-b border-slate-700/50">
+            <div class="w-9 h-9 rounded-xl bg-pink-900/40 flex items-center justify-center">
+                <svg class="w-5 h-5 text-pink-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+            </div>
+            <div>
+                <h3 class="font-semibold text-white">Instagram — Session ID</h3>
+                <p class="text-xs text-slate-500">Necessário para análise de perfis do Instagram</p>
+            </div>
+        </div>
+        <div class="bg-blue-950/30 border border-blue-800/40 rounded-xl px-4 py-3 text-xs text-blue-300 space-y-1">
+            <p class="font-semibold">Como obter seu Session ID:</p>
+            <ol class="list-decimal ml-4 space-y-1 text-blue-400">
+                <li>Acesse instagram.com e faça login</li>
+                <li>Pressione F12 → aba "Application" → "Cookies" → "instagram.com"</li>
+                <li>Copie o valor do cookie <strong class="text-blue-200">sessionid</strong></li>
+                <li>Cole abaixo e salve</li>
+            </ol>
+            <p class="text-blue-500 mt-1">Use uma conta secundária de preferência. O token é pessoal — não compartilhe.</p>
+        </div>
+        <div>
+            <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">Session ID</label>
+            <input type="password" id="ig-session" value="{{ ig_session }}" placeholder="Cole aqui o sessionid do Instagram..."
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-pink-500 outline-none font-mono">
+        </div>
+        <button onclick="saveInstagram()" class="btn-primary text-white font-semibold px-5 py-2.5 rounded-lg text-sm">
+            Salvar Session ID
+        </button>
+    </div>
+
+    <!-- Ollama -->
+    <div class="card p-6 space-y-4">
+        <div class="flex items-center gap-3 pb-2 border-b border-slate-700/50">
+            <div class="w-9 h-9 rounded-xl bg-violet-900/40 flex items-center justify-center">
+                <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2h-2"/></svg>
+            </div>
+            <div>
+                <h3 class="font-semibold text-white">Inteligência Artificial — Ollama</h3>
+                <p class="text-xs text-slate-500">Modelo local para análise de perfis</p>
+            </div>
+        </div>
+        <div id="ollama-info" class="space-y-3">
+            <div class="flex items-center gap-2">
+                <div class="w-2.5 h-2.5 rounded-full bg-slate-600" id="s-ollama-dot"></div>
+                <span class="text-sm text-slate-400" id="s-ollama-status">Verificando...</span>
+            </div>
+            <div id="models-list" class="hidden space-y-1">
+                <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-2">Modelos disponíveis</p>
+            </div>
+        </div>
+        <div class="space-y-3">
+            <div>
+                <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">URL do Ollama</label>
+                <input type="text" id="ollama-url" value="{{ ollama_url }}"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-violet-500 outline-none">
+            </div>
+            <div>
+                <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">Modelo Ativo</label>
+                <input type="text" id="ollama-model" value="{{ ollama_model }}" placeholder="llama3.2:latest"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-violet-500 outline-none">
+            </div>
+            <button onclick="saveOllama()" class="btn-primary text-white font-semibold px-5 py-2.5 rounded-lg text-sm">
+                Salvar Configuração IA
+            </button>
+        </div>
+    </div>
+
+    <!-- Mercado Pago -->
+    <div class="card p-6 space-y-4">
+        <div class="flex items-center gap-3 pb-2 border-b border-slate-700/50">
+            <div class="w-9 h-9 rounded-xl bg-emerald-900/40 flex items-center justify-center">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            </div>
+            <div>
+                <h3 class="font-semibold text-white">Pagamentos — Mercado Pago PIX</h3>
+                <p class="text-xs text-slate-500">Configure suas credenciais para receber pagamentos</p>
+            </div>
+        </div>
+        <div class="space-y-3">
+            <div>
+                <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">Access Token</label>
+                <input type="password" id="mp-token" value="{{ mp_token }}" placeholder="APP_USR-..."
+                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-emerald-500 outline-none font-mono">
+            </div>
+            <div>
+                <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">Public Key</label>
+                <input type="text" id="mp-pubkey" value="{{ mp_pubkey }}" placeholder="APP_USR-..."
+                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-emerald-500 outline-none font-mono">
+            </div>
+            <div>
+                <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">URL do Sistema (para Webhooks)</label>
+                <input type="text" id="app-url" value="{{ app_url }}" placeholder="https://seudominio.com"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-emerald-500 outline-none">
+                <p class="text-xs text-slate-600 mt-1.5">O Mercado Pago usa esta URL para notificar pagamentos aprovados.</p>
+            </div>
+            <button onclick="saveMercadoPago()" class="btn-primary text-white font-semibold px-5 py-2.5 rounded-lg text-sm">
+                Salvar Credenciais PIX
+            </button>
+        </div>
+    </div>
+
+    <!-- Twitter -->
+    <div class="card p-6 space-y-4">
+        <div class="flex items-center gap-3 pb-2 border-b border-slate-700/50">
+            <div class="w-9 h-9 rounded-xl bg-sky-900/40 flex items-center justify-center">
+                <svg class="w-5 h-5 text-sky-400" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </div>
+            <div>
+                <h3 class="font-semibold text-white">Twitter / X API</h3>
+                <p class="text-xs text-slate-500">Opcional — melhora a qualidade dos dados do Twitter</p>
+            </div>
+        </div>
+        <div class="space-y-3">
+            <div>
+                <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">Bearer Token</label>
+                <input type="password" id="tw-token" value="{{ twitter_token }}" placeholder="AAAA..."
+                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-sky-500 outline-none font-mono">
+                <p class="text-xs text-slate-600 mt-1.5">Obtenha em: developer.twitter.com → Projects → Seu App → Keys and Tokens</p>
+            </div>
+            <button onclick="saveTwitter()" class="btn-primary text-white font-semibold px-5 py-2.5 rounded-lg text-sm">
+                Salvar Twitter API
+            </button>
+        </div>
+    </div>
+
+    <!-- YouTube -->
+    <div class="card p-6 space-y-4">
+        <div class="flex items-center gap-3 pb-2 border-b border-slate-700/50">
+            <div class="w-9 h-9 rounded-xl bg-red-900/40 flex items-center justify-center">
+                <svg class="w-5 h-5 text-red-400" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </div>
+            <div>
+                <h3 class="font-semibold text-white">YouTube Data API</h3>
+                <p class="text-xs text-slate-500">Opcional — dados precisos de canais YouTube (inscritos, visualizações)</p>
+            </div>
+        </div>
+        <div class="bg-slate-900/40 border border-slate-700/30 rounded-xl px-4 py-3 text-xs text-slate-400 space-y-1">
+            <p class="font-semibold text-slate-300">Como obter a API Key:</p>
+            <ol class="list-decimal ml-4 space-y-1">
+                <li>Acesse <strong>console.cloud.google.com</strong></li>
+                <li>Crie um projeto e ative a <strong>YouTube Data API v3</strong></li>
+                <li>Vá em Credenciais → Criar Credencial → Chave de API</li>
+                <li>Cole a chave abaixo e salve</li>
+            </ol>
+            <p class="text-slate-600 mt-1">Sem a API key, o sistema usa scraping como fallback (pode ser instável).</p>
+        </div>
+        <div>
+            <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">YouTube API Key</label>
+            <input type="password" id="yt-apikey" value="{{ youtube_api_key }}" placeholder="AIzaSy..."
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-red-500 outline-none font-mono">
+        </div>
+        <button onclick="saveYoutube()" class="btn-primary text-white font-semibold px-5 py-2.5 rounded-lg text-sm">
+            Salvar YouTube API Key
+        </button>
+    </div>
+
+    <!-- Segurança -->
+    <div class="card p-6 space-y-4">
+        <div class="flex items-center gap-3 pb-2 border-b border-slate-700/50">
+            <div class="w-9 h-9 rounded-xl bg-red-900/40 flex items-center justify-center">
+                <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+            <div>
+                <h3 class="font-semibold text-white">Segurança</h3>
+                <p class="text-xs text-slate-500">Altere a senha do administrador</p>
+            </div>
+        </div>
+        <div class="space-y-3">
+            <div>
+                <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">Senha Atual</label>
+                <input type="password" id="cur-pass" placeholder="••••••••"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-red-500 outline-none">
+            </div>
+            <div>
+                <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">Nova Senha</label>
+                <input type="password" id="new-pass" placeholder="••••••••"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-red-500 outline-none">
+            </div>
+            <button onclick="changePassword()" class="bg-red-900/60 hover:bg-red-800 border border-red-800 text-red-300 font-semibold px-5 py-2.5 rounded-lg text-sm transition-colors">
+                Alterar Senha
+            </button>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(async () => {
+    const r = await fetch('/api/ollama/status');
+    const d = await r.json();
+    const dot = document.getElementById('s-ollama-dot');
+    const txt = document.getElementById('s-ollama-status');
+    if (d.online) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        txt.textContent = 'Ollama Online e funcionando';
+        txt.className = 'text-sm text-emerald-400 font-medium';
+        const modelsDiv = document.getElementById('models-list');
+        modelsDiv.classList.remove('hidden');
+        d.models.forEach(m => {
+            const div = document.createElement('div');
+            div.className = 'flex items-center gap-2 text-xs text-slate-400';
+            div.innerHTML = `<span class="text-violet-400">●</span> ${m}`;
+            modelsDiv.appendChild(div);
+        });
+    } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-red-400';
+        txt.textContent = 'Ollama Offline — inicie com: ollama serve';
+        txt.className = 'text-sm text-red-400';
+    }
+})();
+
+async function saveOllama() {
+    const url = document.getElementById('ollama-url').value.trim();
+    const model = document.getElementById('ollama-model').value.trim();
+    const resp = await adminFetch('/api/admin/settings/ollama', 'POST', { ollama_url: url, ollama_model: model });
+    if (resp.ok) showToast('Configuração IA salva! Reinicie o servidor para aplicar.', 'success');
+    else showToast('Erro ao salvar', 'error');
+}
+
+async function saveMercadoPago() {
+    const token = document.getElementById('mp-token').value.trim();
+    const pubkey = document.getElementById('mp-pubkey').value.trim();
+    const app_url = document.getElementById('app-url').value.trim();
+    const resp = await adminFetch('/api/admin/settings/mercadopago', 'POST', { mp_token: token, mp_pubkey: pubkey, app_url });
+    if (resp.ok) showToast('Credenciais Mercado Pago salvas! Reinicie o servidor.', 'success');
+    else showToast('Erro ao salvar', 'error');
+}
+
+async function saveInstagram() {
+    const session_id = document.getElementById('ig-session').value.trim();
+    const resp = await adminFetch('/api/admin/settings/instagram', 'POST', { session_id });
+    if (resp.ok) showToast('Session ID do Instagram salvo! Análises Instagram ativadas.', 'success');
+    else showToast('Erro ao salvar', 'error');
+}
+
+async function saveTwitter() {
+    const token = document.getElementById('tw-token').value.trim();
+    const resp = await adminFetch('/api/admin/settings/twitter', 'POST', { twitter_bearer_token: token });
+    if (resp.ok) showToast('Twitter API salva! Reinicie o servidor.', 'success');
+    else showToast('Erro ao salvar', 'error');
+}
+
+async function saveYoutube() {
+    const key = document.getElementById('yt-apikey').value.trim();
+    const resp = await adminFetch('/api/admin/settings/youtube', 'POST', { youtube_api_key: key });
+    if (resp.ok) showToast('YouTube API Key salva! Reinicie o servidor para aplicar.', 'success');
+    else showToast('Erro ao salvar', 'error');
+}
+
+async function changePassword() {
+    const cur = document.getElementById('cur-pass').value;
+    const nw = document.getElementById('new-pass').value;
+    if (!cur || !nw) { showToast('Preencha os campos de senha', 'error'); return; }
+    if (nw.length < 6) { showToast('Nova senha: mínimo 6 caracteres', 'error'); return; }
+    const resp = await adminFetch('/api/admin/settings/password', 'POST', { current_password: cur, new_password: nw });
+    if (resp.ok) {
+        showToast('Senha alterada com sucesso!', 'success');
+        document.getElementById('cur-pass').value = '';
+        document.getElementById('new-pass').value = '';
+    } else {
+        const d = await resp.json();
+        showToast(d.detail || 'Erro ao alterar senha', 'error');
+    }
+}
+</script>
+{% endblock %}

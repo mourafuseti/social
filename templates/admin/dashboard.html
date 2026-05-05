@@ -1,0 +1,123 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard Admin{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="p-4 lg:p-6 space-y-6">
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card p-5">
+            <div class="w-10 h-10 rounded-xl bg-blue-950/60 flex items-center justify-center mb-3">
+                <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            </div>
+            <div class="text-2xl font-black text-white">{{ total_users }}</div>
+            <div class="text-xs text-slate-500 mt-0.5">Clientes</div>
+        </div>
+        <div class="card p-5">
+            <div class="w-10 h-10 rounded-xl bg-violet-950/60 flex items-center justify-center mb-3">
+                <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <div class="text-2xl font-black text-white">{{ total_analyses }}</div>
+            <div class="text-xs text-slate-500 mt-0.5">Análises Feitas</div>
+        </div>
+        <div class="card p-5">
+            <div class="w-10 h-10 rounded-xl bg-emerald-950/60 flex items-center justify-center mb-3">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="text-2xl font-black text-white">R$ {{ "%.2f"|format(total_revenue) }}</div>
+            <div class="text-xs text-slate-500 mt-0.5">Receita Total</div>
+        </div>
+        <div class="card p-5">
+            <div class="w-10 h-10 rounded-xl bg-pink-950/60 flex items-center justify-center mb-3">
+                <svg class="w-5 h-5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+            </div>
+            <div class="text-2xl font-black text-white">{{ plans|length }}</div>
+            <div class="text-xs text-slate-500 mt-0.5">Planos</div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <a href="/admin/users/new" class="card p-4 flex items-center gap-3 hover:border-blue-700 transition-colors group">
+            <div class="w-9 h-9 rounded-lg bg-blue-900/40 flex items-center justify-center group-hover:bg-blue-800/60 transition-colors">
+                <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+            </div>
+            <span class="text-sm font-medium text-slate-300 group-hover:text-white">Novo Cliente</span>
+        </a>
+        <a href="/admin/users" class="card p-4 flex items-center gap-3 hover:border-violet-700 transition-colors group">
+            <div class="w-9 h-9 rounded-lg bg-violet-900/40 flex items-center justify-center group-hover:bg-violet-800/60 transition-colors">
+                <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            </div>
+            <span class="text-sm font-medium text-slate-300 group-hover:text-white">Ver Clientes</span>
+        </a>
+        <a href="/admin/plans" class="card p-4 flex items-center gap-3 hover:border-emerald-700 transition-colors group">
+            <div class="w-9 h-9 rounded-lg bg-emerald-900/40 flex items-center justify-center group-hover:bg-emerald-800/60 transition-colors">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            </div>
+            <span class="text-sm font-medium text-slate-300 group-hover:text-white">Planos</span>
+        </a>
+        <a href="/admin/settings" class="card p-4 flex items-center gap-3 hover:border-orange-700 transition-colors group">
+            <div class="w-9 h-9 rounded-lg bg-orange-900/40 flex items-center justify-center group-hover:bg-orange-800/60 transition-colors">
+                <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </div>
+            <span class="text-sm font-medium text-slate-300 group-hover:text-white">Configurações</span>
+        </a>
+    </div>
+
+    <!-- Tables -->
+    <div class="grid lg:grid-cols-2 gap-6">
+        <div class="card overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-700/50 flex items-center justify-between">
+                <h3 class="font-semibold text-white text-sm">Últimas Análises</h3>
+                <span class="text-xs text-slate-500">{{ recent_analyses|length }} recentes</span>
+            </div>
+            <div class="divide-y divide-slate-700/40">
+                {% for a in recent_analyses %}
+                <div class="px-5 py-3 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 {% if a.platform == 'instagram' %}bg-pink-900/40{% else %}bg-sky-900/40{% endif %}">
+                        {% if a.platform == 'instagram' %}
+                        <svg class="w-4 h-4 text-pink-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                        {% else %}
+                        <svg class="w-4 h-4 text-sky-400" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        {% endif %}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-white truncate">@{{ a.username }}</p>
+                        <p class="text-xs text-slate-500">{{ a.created_at.strftime('%d/%m/%Y %H:%M') if a.created_at else '' }}</p>
+                    </div>
+                    <span class="text-xs text-slate-600 capitalize">{{ a.platform }}</span>
+                </div>
+                {% else %}
+                <div class="px-5 py-8 text-center text-slate-600 text-sm">Nenhuma análise ainda</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-700/50 flex items-center justify-between">
+                <h3 class="font-semibold text-white text-sm">Últimos Clientes</h3>
+                <a href="/admin/users" class="text-xs text-blue-400 hover:text-blue-300">Ver todos →</a>
+            </div>
+            <div class="divide-y divide-slate-700/40">
+                {% for u in users[:8] %}
+                <div class="px-5 py-3 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center flex-shrink-0">
+                        <span class="text-xs font-bold text-white">{{ u.name[0].upper() }}</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-white truncate">{{ u.name }}</p>
+                        <p class="text-xs text-slate-500 truncate">{{ u.email }}</p>
+                    </div>
+                    <span class="text-xs px-2 py-0.5 rounded-full font-medium {% if u.is_active %}badge-active{% else %}badge-inactive{% endif %}">
+                        {{ 'Ativo' if u.is_active else 'Inativo' }}
+                    </span>
+                </div>
+                {% else %}
+                <div class="px-5 py-8 text-center text-slate-600 text-sm">Nenhum cliente ainda</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

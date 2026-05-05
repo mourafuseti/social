@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar — SocialOSINT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        body { background: #0a0f1e; }
+        .hero-bg {
+            background:
+                radial-gradient(ellipse at 70% 40%, rgba(124,58,237,0.16) 0%, transparent 55%),
+                radial-gradient(ellipse at 20% 80%, rgba(59,130,246,0.10) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 10%, rgba(236,72,153,0.07) 0%, transparent 45%),
+                #0a0f1e;
+        }
+        .grid-dots {
+            background-image: radial-gradient(circle, rgba(124,58,237,0.07) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+        .card-glass {
+            background: rgba(15,23,42,0.88);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(71,85,105,0.35);
+        }
+        .input-field {
+            background: rgba(15,23,42,0.9);
+            border: 1px solid rgba(71,85,105,0.5);
+            transition: all 0.2s;
+        }
+        .input-field:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,0.15); outline: none; }
+        .btn-submit {
+            background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 50%, #5b21b6 100%);
+            transition: all 0.25s;
+            box-shadow: 0 4px 20px rgba(124,58,237,0.3);
+        }
+        .btn-submit:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(124,58,237,0.45); }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .feature-tag {
+            background: rgba(124,58,237,0.1);
+            border: 1px solid rgba(124,58,237,0.2);
+        }
+        [x-cloak] { display: none !important; }
+
+        /* Animação das partículas flutuantes */
+        .particle { position: absolute; border-radius: 50%; pointer-events: none; animation: drift linear infinite; }
+        @keyframes drift {
+            0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+            10%  { opacity: 1; }
+            90%  { opacity: 0.6; }
+            100% { transform: translateY(-120px) translateX(30px) scale(0.5); opacity: 0; }
+        }
+
+        /* Linha scan animada */
+        .scan-line {
+            background: linear-gradient(90deg, transparent, rgba(124,58,237,0.4), transparent);
+            animation: scan 3s ease-in-out infinite;
+        }
+        @keyframes scan { 0%,100% { transform: translateX(-100%); } 50% { transform: translateX(100%); } }
+
+        .platform-icon { transition: all 0.2s; }
+        .platform-icon:hover { transform: scale(1.15); }
+    </style>
+</head>
+<body class="hero-bg grid-dots min-h-screen" x-data="loginApp()">
+
+    <div class="min-h-screen flex">
+
+        <!-- ── Painel esquerdo (visual) ── -->
+        <div class="hidden lg:flex lg:w-[46%] xl:w-[44%] flex-col justify-between p-10 xl:p-14 relative overflow-hidden">
+
+            <!-- Blobs decorativos -->
+            <div class="absolute top-16 left-8 w-56 h-56 bg-violet-600/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute bottom-24 right-4 w-72 h-72 bg-purple-600/8 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- Logo -->
+            <a href="/" class="inline-flex items-center gap-3 z-10">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-purple-700 flex items-center justify-center" style="box-shadow:0 0 30px rgba(124,58,237,0.35)">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                </div>
+                <span class="font-black text-2xl text-white tracking-tight">Social<span class="text-violet-400">OSINT</span></span>
+            </a>
+
+            <!-- Conteúdo central -->
+            <div class="z-10 space-y-10">
+
+                <!-- Headline -->
+                <div>
+                    <div class="inline-flex items-center gap-2 bg-violet-950/60 border border-violet-800/40 rounded-full px-3 py-1.5 mb-5">
+                        <div class="w-1.5 h-1.5 bg-violet-400 rounded-full animate-pulse"></div>
+                        <span class="text-violet-300 text-xs font-semibold">Plataforma OSINT Profissional</span>
+                    </div>
+                    <h1 class="text-4xl xl:text-[2.6rem] font-black text-white leading-[1.15] mb-4">
+                        Bem-vindo<br>
+                        de volta<span class="text-violet-400">.</span>
+                    </h1>
+                    <p class="text-slate-400 text-base leading-relaxed max-w-xs">
+                        Continue analisando perfis, detectando anomalias e gerando relatórios com inteligência artificial.
+                    </p>
+                </div>
+
+                <!-- Card de preview de análise animado -->
+                <div class="relative bg-slate-900/70 border border-slate-700/50 rounded-2xl p-5 overflow-hidden max-w-sm">
+                    <!-- Linha de scan -->
+                    <div class="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
+                        <div class="scan-line absolute top-0 left-0 right-0 h-px"></div>
+                    </div>
+
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-pink-600 flex items-center justify-center font-black text-white">M</div>
+                        <div>
+                            <p class="text-white font-bold text-sm">@mourafuseti</p>
+                            <p class="text-slate-500 text-xs">Instagram · Micro Influencer</p>
+                        </div>
+                        <div class="ml-auto text-right">
+                            <div class="text-xs text-slate-500 mb-0.5">Score</div>
+                            <div class="text-lg font-black text-emerald-400">85</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 mb-3">
+                        <div class="bg-slate-800/60 rounded-lg p-2 text-center">
+                            <div class="text-violet-400 font-black text-sm">4.1K</div>
+                            <div class="text-slate-600 text-xs">Seguidores</div>
+                        </div>
+                        <div class="bg-slate-800/60 rounded-lg p-2 text-center">
+                            <div class="text-blue-400 font-black text-sm">6.3%</div>
+                            <div class="text-slate-600 text-xs">Engajamento</div>
+                        </div>
+                        <div class="bg-slate-800/60 rounded-lg p-2 text-center">
+                            <div class="text-amber-400 font-black text-sm">Médio</div>
+                            <div class="text-slate-600 text-xs">Risco</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 bg-amber-950/40 border border-amber-800/30 rounded-lg px-3 py-2">
+                        <span class="text-amber-400 text-xs">⚠</span>
+                        <p class="text-amber-500 text-xs">11 seg/post — verificação recomendada</p>
+                    </div>
+                </div>
+
+                <!-- Plataformas suportadas -->
+                <div>
+                    <p class="text-slate-600 text-xs uppercase tracking-widest font-semibold mb-3">Plataformas suportadas</p>
+                    <div class="flex items-center gap-3">
+                        <div class="platform-icon w-9 h-9 rounded-xl bg-gradient-to-br from-pink-900/60 to-purple-900/60 border border-pink-800/40 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-pink-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                        </div>
+                        <div class="platform-icon w-9 h-9 rounded-xl bg-gradient-to-br from-sky-900/60 to-blue-900/60 border border-sky-800/40 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-sky-400" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </div>
+                        <div class="platform-icon w-9 h-9 rounded-xl bg-gradient-to-br from-red-900/60 to-rose-900/60 border border-red-800/40 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-red-400" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                        </div>
+                        <div class="platform-icon w-9 h-9 rounded-xl bg-gradient-to-br from-teal-900/60 to-cyan-900/60 border border-teal-800/40 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-teal-400" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+                        </div>
+                        <span class="text-slate-600 text-xs ml-1">Instagram · Twitter · YouTube · TikTok</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rodapé esquerdo -->
+            <div class="z-10">
+                <div class="flex items-center gap-2 bg-emerald-950/40 border border-emerald-800/30 rounded-xl px-3 py-2 w-fit">
+                    <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                    <span class="text-emerald-400 text-xs font-medium">Sistema online · IA local ativa</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Painel direito (formulário) ── -->
+        <div class="flex-1 flex items-center justify-center px-4 py-10 lg:px-8 xl:px-14">
+            <div class="w-full max-w-sm">
+
+                <!-- Mobile logo -->
+                <div class="lg:hidden text-center mb-7">
+                    <a href="/" class="inline-flex items-center gap-2">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-purple-700 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        </div>
+                        <span class="font-black text-xl text-white">Social<span class="text-violet-400">OSINT</span></span>
+                    </a>
+                </div>
+
+                <!-- Card -->
+                <div class="card-glass rounded-2xl p-7 shadow-2xl">
+
+                    <div class="mb-7">
+                        <h2 class="text-2xl font-black text-white leading-tight">Entrar na conta</h2>
+                        <p class="text-slate-500 text-sm mt-1">Acesse seu painel de análises OSINT</p>
+                    </div>
+
+                    <!-- Erro -->
+                    <div x-show="error" x-cloak
+                         class="mb-5 flex items-start gap-2.5 bg-red-950/60 border border-red-800/50 text-red-300 text-sm px-4 py-3 rounded-xl">
+                        <svg class="w-4 h-4 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span x-text="error"></span>
+                    </div>
+
+                    <!-- Sucesso (redirect) -->
+                    <div x-show="success" x-cloak
+                         class="mb-5 flex items-center gap-2.5 bg-emerald-950/60 border border-emerald-800/50 text-emerald-300 text-sm px-4 py-3 rounded-xl">
+                        <svg class="w-4 h-4 flex-shrink-0 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                        <span>Login realizado! Redirecionando...</span>
+                    </div>
+
+                    <form @submit.prevent="handleLogin" class="space-y-5">
+
+                        <!-- Email -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">E-mail</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"/></svg>
+                                </div>
+                                <input type="email" x-model="form.email" placeholder="seu@email.com"
+                                    required autofocus
+                                    class="input-field w-full pl-10 pr-4 py-3 rounded-xl text-white placeholder-slate-600 text-sm">
+                            </div>
+                        </div>
+
+                        <!-- Senha -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Senha</label>
+                            </div>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                </div>
+                                <input :type="showPass ? 'text' : 'password'" x-model="form.password"
+                                    placeholder="Sua senha" required
+                                    class="input-field w-full pl-10 pr-12 py-3 rounded-xl text-white placeholder-slate-600 text-sm">
+                                <button type="button" @click="showPass = !showPass"
+                                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-slate-300 transition-colors">
+                                    <svg x-show="!showPass" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <svg x-show="showPass" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Lembrar -->
+                        <div class="flex items-center justify-between">
+                            <label class="flex items-center gap-2.5 cursor-pointer group">
+                                <div class="relative flex-shrink-0">
+                                    <input type="checkbox" x-model="form.remember" class="sr-only">
+                                    <div @click="form.remember = !form.remember"
+                                         class="w-4 h-4 rounded border-2 transition-all flex items-center justify-center"
+                                         :class="form.remember ? 'bg-violet-600 border-violet-600' : 'border-slate-600 group-hover:border-violet-500'">
+                                        <svg x-show="form.remember" class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                    </div>
+                                </div>
+                                <span class="text-sm text-slate-400 group-hover:text-slate-300 transition-colors">Lembrar por 30 dias</span>
+                            </label>
+                        </div>
+
+                        <!-- Botão entrar -->
+                        <button type="submit" :disabled="loading || success"
+                            class="btn-submit w-full text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 text-sm">
+                            <svg x-show="loading" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            <svg x-show="!loading && !success" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+                            <span x-text="loading ? 'Verificando...' : (success ? 'Redirecionando...' : 'Entrar na conta')"></span>
+                        </button>
+
+                    </form>
+
+                    <div class="mt-5 flex items-center gap-3">
+                        <div class="flex-1 h-px bg-slate-700/50"></div>
+                        <span class="text-slate-600 text-xs">ou</span>
+                        <div class="flex-1 h-px bg-slate-700/50"></div>
+                    </div>
+
+                    <p class="mt-4 text-center text-slate-500 text-sm">
+                        Não tem conta?
+                        <a href="/register" class="text-violet-400 hover:text-violet-300 font-semibold transition-colors ml-1">Criar conta grátis →</a>
+                    </p>
+                </div>
+
+                <!-- Selos -->
+                <div class="mt-4 flex items-center justify-center gap-5 flex-wrap">
+                    <div class="flex items-center gap-1.5 text-xs text-slate-700">
+                        <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                        JWT seguro
+                    </div>
+                    <div class="flex items-center gap-1.5 text-xs text-slate-700">
+                        <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        Conforme LGPD
+                    </div>
+                    <div class="flex items-center gap-1.5 text-xs text-slate-700">
+                        <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
+                        IA 100% local
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+function loginApp() {
+    return {
+        form: { email: '', password: '', remember: false },
+        loading: false,
+        success: false,
+        error: '',
+        showPass: false,
+
+        async handleLogin() {
+            this.loading = true;
+            this.error = '';
+            try {
+                const resp = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: this.form.email, password: this.form.password })
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    this.error = data.detail || 'E-mail ou senha incorretos';
+                    return;
+                }
+                const days = this.form.remember ? 30 : 7;
+                const exp = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toUTCString();
+                document.cookie = `access_token=${data.access_token}; expires=${exp}; path=/; SameSite=Strict`;
+                this.success = true;
+                setTimeout(() => {
+                    window.location.href = data.user.role === 'admin' ? '/admin' : '/dashboard';
+                }, 600);
+            } catch (e) {
+                this.error = 'Erro de conexão. Verifique sua internet e tente novamente.';
+            } finally {
+                this.loading = false;
+            }
+        }
+    }
+}
+</script>
+</body>
+</html>

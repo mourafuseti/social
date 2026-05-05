@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}Planos{% endblock %}
+{% block page_title %}Planos e Preços{% endblock %}
+
+{% block content %}
+<div class="p-4 lg:p-6" x-data="plansApp()">
+
+    <!-- Header -->
+    <div class="text-center mb-8">
+        <h1 class="text-2xl font-black text-white mb-2">Escolha seu Plano</h1>
+        <p class="text-slate-400 text-sm">Pague via PIX e tenha seu plano ativado em minutos</p>
+    </div>
+
+    <!-- Plan cards -->
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {% for plan in plans %}
+        <div class="bg-slate-800/60 border rounded-2xl p-5 flex flex-col transition-all hover:-translate-y-1
+            {% if plan.type.value == 'pro' %}border-violet-700 shadow-lg shadow-violet-900/30{% else %}border-slate-700/50{% endif %}">
+
+            {% if plan.type.value == 'pro' %}
+            <div class="bg-violet-600 text-white text-xs font-bold text-center py-1 px-3 rounded-full mb-3 self-center">MAIS POPULAR</div>
+            {% endif %}
+
+            <div class="mb-4">
+                <h3 class="font-bold text-white text-lg">{{ plan.name }}</h3>
+                <div class="flex items-end gap-1 mt-2">
+                    {% if plan.price == 0 %}
+                    <span class="text-3xl font-black text-white">Grátis</span>
+                    {% else %}
+                    <span class="text-slate-400 text-sm">R$</span>
+                    <span class="text-3xl font-black text-white">{{ "%.0f"|format(plan.price) }}</span>
+                    <span class="text-slate-400 text-sm mb-1">,{{ "%02d"|format((plan.price % 1 * 100)|int) }}/mês</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <ul class="space-y-2 mb-6 flex-1">
+                {% for feature in plan.features.split(',') %}
+                <li class="flex items-start gap-2 text-sm text-slate-300">
+                    <svg class="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                    {{ feature.strip() }}
+                </li>
+                {% endfor %}
+            </ul>
+
+            {% if plan.price == 0 %}
+            <div class="text-center text-sm text-slate-500 py-3 border border-slate-700/50 rounded-xl">
+                Plano atual (grátis)
+            </div>
+            {% elif user %}
+            <button
+                @click="openPayment({{ plan.id }}, '{{ plan.name }}', {{ plan.price }})"
+                class="w-full py-3 rounded-xl font-bold text-sm transition-all
+                {% if plan.type.value == 'pro' %}bg-violet-600 hover:bg-violet-500 text-white{% else %}border border-slate-600 hover:border-violet-600 text-slate-300 hover:text-white{% endif %}">
+                Assinar com PIX
+            </button>
+            {% else %}
+            <a href="/register" class="block w-full text-center py-3 rounded-xl font-bold text-sm border border-slate-600 hover:border-violet-600 text-slate-300 hover:text-white transition-all">
+                Criar conta para assinar
+            </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Payment info banner -->
+    <div class="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-5 flex flex-col sm:flex-row items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-950/60 flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        </div>
+        <div>
+            <p class="font-semibold text-white">Pagamento 100% seguro via PIX</p>
+            <p class="text-slate-400 text-sm">Processado pelo Mercado Pago. Ativação automática em até 5 minutos após confirmação do pagamento.</p>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div x-show="modal.open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center px-4">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" @click="closeModal"></div>
+        <div class="relative bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md z-10" @click.stop>
+
+            <!-- Modal header -->
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-700">
+                <div>
+                    <h3 class="font-bold text-white">Pagamento via PIX</h3>
+                    <p class="text-slate-400 text-sm" x-text="'Plano ' + modal.planName + ' — R$ ' + modal.amount.toFixed(2).replace('.', ',')"></p>
+                </div>
+                <button @click="closeModal" class="text-slate-500 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Modal body -->
+            <div class="p-6">
+
+                <!-- Loading -->
+                <div x-show="modal.loading" class="text-center py-8">
+                    <svg class="animate-spin w-10 h-10 text-violet-500 mx-auto mb-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                    <p class="text-slate-400 text-sm">Gerando cobrança PIX...</p>
+                </div>
+
+                <!-- Error -->
+                <div x-show="modal.error" class="bg-red-950/50 border border-red-800/50 rounded-xl p-4 text-center">
+                    <p class="text-red-300 text-sm" x-text="modal.error"></p>
+                    <p class="text-red-400 text-xs mt-1">Verifique se o Mercado Pago está configurado no .env</p>
+                </div>
+
+                <!-- QR Code -->
+                <div x-show="modal.qrBase64 && !modal.loading" class="text-center">
+                    <p class="text-slate-400 text-sm mb-4">Escaneie o QR Code com seu app bancário:</p>
+
+                    <div class="bg-white p-4 rounded-2xl inline-block mb-4 shadow-lg">
+                        <img :src="'data:image/png;base64,' + modal.qrBase64" alt="QR Code PIX" class="w-48 h-48 object-contain">
+                    </div>
+
+                    <div class="text-center mb-4">
+                        <div class="flex items-center gap-2 text-slate-400 justify-center mb-2">
+                            <div class="h-px flex-1 bg-slate-700"></div>
+                            <span class="text-xs">ou copie o código</span>
+                            <div class="h-px flex-1 bg-slate-700"></div>
+                        </div>
+
+                        <div class="bg-slate-900/60 border border-slate-700 rounded-xl p-3 mb-2">
+                            <p class="text-xs text-slate-400 font-mono break-all" x-text="modal.copyPaste.substring(0, 60) + '...'"></p>
+                        </div>
+                        <button @click="copyPix" class="bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl flex items-center gap-2 mx-auto transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                            <span x-text="copied ? 'Copiado!' : 'Copiar código PIX'"></span>
+                        </button>
+                    </div>
+
+                    <div class="bg-amber-950/30 border border-amber-800/30 rounded-xl p-3 text-left">
+                        <p class="text-amber-300 text-xs font-medium mb-1">Importante:</p>
+                        <ul class="text-amber-400/80 text-xs space-y-1">
+                            <li>• O QR Code expira em 30 minutos</li>
+                            <li>• Ativação automática após confirmação</li>
+                            <li>• Pagamento processado pelo Mercado Pago</li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-4" x-show="modal.paymentId">
+                        <button @click="checkStatus" :disabled="statusChecking"
+                            class="text-xs text-violet-400 hover:text-violet-300 flex items-center gap-1 mx-auto">
+                            <svg class="w-3.5 h-3.5" :class="statusChecking ? 'animate-spin' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            Verificar status do pagamento
+                        </button>
+                        <div x-show="statusMessage" class="mt-2 text-xs text-center"
+                             :class="statusOk ? 'text-emerald-400' : 'text-slate-400'"
+                             x-text="statusMessage"></div>
+                    </div>
+                </div>
+
+                <!-- No MP configured -->
+                <div x-show="!modal.loading && !modal.error && !modal.qrBase64" class="text-center py-4">
+                    <p class="text-slate-400 text-sm">Configure o Mercado Pago no arquivo .env para ativar pagamentos.</p>
+                    <code class="text-xs text-violet-400 mt-2 block">MERCADOPAGO_ACCESS_TOKEN=seu-token</code>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function plansApp() {
+        return {
+            modal: {
+                open: false,
+                loading: false,
+                planId: null,
+                planName: '',
+                amount: 0,
+                qrBase64: '',
+                copyPaste: '',
+                paymentId: null,
+                error: '',
+            },
+            copied: false,
+            statusChecking: false,
+            statusMessage: '',
+            statusOk: false,
+
+            getToken() {
+                const match = document.cookie.match(/access_token=([^;]+)/);
+                return match ? match[1] : null;
+            },
+
+            async openPayment(planId, planName, amount) {
+                this.modal = { open: true, loading: true, planId, planName, amount, qrBase64: '', copyPaste: '', paymentId: null, error: '' };
+                this.statusMessage = '';
+                try {
+                    const token = this.getToken();
+                    const resp = await fetch('/api/payment/create', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                        body: JSON.stringify({ plan_id: planId })
+                    });
+                    const data = await resp.json();
+                    this.modal.loading = false;
+                    if (!resp.ok) {
+                        this.modal.error = data.detail || 'Erro ao criar pagamento';
+                        return;
+                    }
+                    this.modal.qrBase64 = data.pix_qr_base64 || '';
+                    this.modal.copyPaste = data.pix_copy_paste || '';
+                    this.modal.paymentId = data.payment_id;
+                } catch (e) {
+                    this.modal.loading = false;
+                    this.modal.error = 'Erro de conexão';
+                }
+            },
+
+            closeModal() {
+                this.modal.open = false;
+            },
+
+            copyPix() {
+                if (!this.modal.copyPaste) return;
+                navigator.clipboard.writeText(this.modal.copyPaste).then(() => {
+                    this.copied = true;
+                    setTimeout(() => this.copied = false, 3000);
+                });
+            },
+
+            async checkStatus() {
+                if (!this.modal.paymentId) return;
+                this.statusChecking = true;
+                this.statusMessage = '';
+                try {
+                    const token = this.getToken();
+                    const resp = await fetch(`/api/payment/${this.modal.paymentId}/status`, {
+                        headers: { 'Authorization': 'Bearer ' + token }
+                    });
+                    const data = await resp.json();
+                    if (data.status === 'approved') {
+                        this.statusOk = true;
+                        this.statusMessage = 'Pagamento aprovado! Atualizando plano...';
+                        setTimeout(() => window.location.href = '/dashboard', 2000);
+                    } else if (data.status === 'pending') {
+                        this.statusOk = false;
+                        this.statusMessage = 'Aguardando confirmação do pagamento...';
+                    } else {
+                        this.statusOk = false;
+                        this.statusMessage = 'Status: ' + data.status;
+                    }
+                } catch {
+                    this.statusMessage = 'Erro ao verificar status';
+                } finally {
+                    this.statusChecking = false;
+                }
+            }
+        }
+    }
+</script>
+{% endblock %}

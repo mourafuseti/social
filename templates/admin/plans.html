@@ -1,0 +1,167 @@
+{% extends "admin/base.html" %}
+{% block title %}Planos{% endblock %}
+{% block page_title %}Gerenciar Planos{% endblock %}
+
+{% block content %}
+<div class="p-4 lg:p-6 space-y-5">
+
+    <div class="flex items-center justify-between">
+        <p class="text-slate-400 text-sm">{{ plans|length }} plano(s) cadastrado(s)</p>
+        <button onclick="openNewPlanModal()" class="btn-primary text-white text-sm font-semibold px-4 py-2 rounded-lg flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Novo Plano
+        </button>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {% for plan in plans %}
+        <div class="card p-5 flex flex-col gap-4 relative">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-white text-base">{{ plan.name }}</h3>
+                    <span class="text-xs text-slate-500 uppercase tracking-wider">{{ plan.type.value }}</span>
+                </div>
+                <div class="text-right">
+                    <div class="text-xl font-black text-white">
+                        {% if plan.price > 0 %}R$ {{ "%.2f"|format(plan.price) }}{% else %}Grátis{% endif %}
+                    </div>
+                    {% if plan.price > 0 %}<div class="text-xs text-slate-500">/mês</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-slate-400">Créditos/mês</span>
+                    <span class="font-bold text-blue-400">{{ plan.credits_per_month }}</span>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-slate-400">Máx. análises</span>
+                    <span class="font-bold text-slate-200">{{ plan.max_analyses }}</span>
+                </div>
+                {% if plan.features %}
+                <div class="border-t border-slate-700/50 pt-2 mt-2">
+                    {% for feat in plan.features.split(',') %}
+                    <div class="flex items-center gap-1.5 text-xs text-slate-400 py-0.5">
+                        <span class="text-emerald-400">✓</span> {{ feat.strip() }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="flex gap-2 mt-auto pt-2 border-t border-slate-700/50">
+                <button onclick="openEditPlan({{ plan.id }}, '{{ plan.name }}', {{ plan.price }}, {{ plan.credits_per_month }}, {{ plan.max_analyses }}, '{{ plan.features }}')"
+                    class="flex-1 text-xs font-semibold py-2 rounded-lg border border-slate-700 text-slate-300 hover:border-blue-600 hover:text-blue-400 transition-colors">
+                    Editar
+                </button>
+                <button onclick="togglePlan({{ plan.id }}, {{ 'true' if plan.is_active else 'false' }})"
+                    class="flex-1 text-xs font-semibold py-2 rounded-lg border transition-colors
+                    {% if plan.is_active %}border-slate-700 text-amber-400 hover:border-amber-700{% else %}border-slate-700 text-emerald-400 hover:border-emerald-700{% endif %}">
+                    {{ 'Desativar' if plan.is_active else 'Ativar' }}
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Modal Novo/Editar Plano -->
+<div id="plan-modal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-700">
+            <h3 id="plan-modal-title" class="font-semibold text-white">Novo Plano</h3>
+            <button onclick="closePlanModal()" class="text-slate-400 hover:text-white">✕</button>
+        </div>
+        <div class="px-6 py-5 space-y-4">
+            <input type="hidden" id="plan-id">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="col-span-2">
+                    <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">Nome do Plano</label>
+                    <input type="text" id="plan-name" placeholder="Ex: Premium"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">Preço (R$)</label>
+                    <input type="number" id="plan-price" step="0.01" min="0" placeholder="0.00"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">Créditos/mês</label>
+                    <input type="number" id="plan-credits" min="1" placeholder="50"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-blue-500 outline-none">
+                </div>
+                <div class="col-span-2">
+                    <label class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1.5 block">Funcionalidades (separadas por vírgula)</label>
+                    <input type="text" id="plan-features" placeholder="Instagram + Twitter, Relatório IA, Exportar PDF"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-blue-500 outline-none">
+                </div>
+            </div>
+            <button onclick="savePlan()" class="w-full btn-primary text-white font-semibold py-2.5 rounded-lg text-sm">
+                Salvar Plano
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let editingPlanId = null;
+
+function openNewPlanModal() {
+    editingPlanId = null;
+    document.getElementById('plan-modal-title').textContent = 'Novo Plano';
+    document.getElementById('plan-id').value = '';
+    document.getElementById('plan-name').value = '';
+    document.getElementById('plan-price').value = '';
+    document.getElementById('plan-credits').value = '';
+    document.getElementById('plan-features').value = '';
+    const m = document.getElementById('plan-modal');
+    m.classList.remove('hidden'); m.classList.add('flex');
+}
+
+function openEditPlan(id, name, price, credits, maxA, features) {
+    editingPlanId = id;
+    document.getElementById('plan-modal-title').textContent = 'Editar Plano';
+    document.getElementById('plan-id').value = id;
+    document.getElementById('plan-name').value = name;
+    document.getElementById('plan-price').value = price;
+    document.getElementById('plan-credits').value = credits;
+    document.getElementById('plan-features').value = features;
+    const m = document.getElementById('plan-modal');
+    m.classList.remove('hidden'); m.classList.add('flex');
+}
+
+function closePlanModal() {
+    document.getElementById('plan-modal').classList.replace('flex','hidden');
+}
+
+async function savePlan() {
+    const name = document.getElementById('plan-name').value.trim();
+    const price = parseFloat(document.getElementById('plan-price').value) || 0;
+    const credits = parseInt(document.getElementById('plan-credits').value) || 5;
+    const features = document.getElementById('plan-features').value.trim();
+    if (!name) { showToast('Nome é obrigatório', 'error'); return; }
+
+    const url = editingPlanId ? `/api/admin/plans/${editingPlanId}/edit` : '/api/admin/plans';
+    const resp = await adminFetch(url, 'POST', { name, price, credits_per_month: credits, max_analyses: credits, features });
+    if (resp.ok) {
+        showToast('Plano salvo com sucesso!', 'success');
+        closePlanModal();
+        setTimeout(() => location.reload(), 800);
+    } else {
+        const d = await resp.json();
+        showToast(d.detail || 'Erro ao salvar plano', 'error');
+    }
+}
+
+async function togglePlan(id, isActive) {
+    const resp = await adminFetch(`/api/admin/plans/${id}/toggle`, 'POST');
+    if (resp.ok) {
+        showToast(isActive ? 'Plano desativado' : 'Plano ativado', 'success');
+        setTimeout(() => location.reload(), 800);
+    } else {
+        showToast('Erro ao alterar plano', 'error');
+    }
+}
+</script>
+{% endblock %}

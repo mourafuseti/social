@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocialOSINT — Inteligência de Redes Sociais</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #0f172a 0%, #1e0a3c 50%, #0f172a 100%); }
+        .gradient-text { background: linear-gradient(135deg, #8b5cf6, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .card-glow { box-shadow: 0 0 40px rgba(124, 58, 237, 0.15); }
+        .btn-primary { background: linear-gradient(135deg, #7c3aed, #6d28d9); transition: all 0.3s ease; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(124, 58, 237, 0.5); }
+        .feature-card { background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(124, 58, 237, 0.2); transition: all 0.3s ease; }
+        .feature-card:hover { border-color: rgba(124, 58, 237, 0.5); transform: translateY(-4px); box-shadow: 0 20px 40px rgba(124, 58, 237, 0.15); }
+        .plan-card { background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(71, 85, 105, 0.5); transition: all 0.3s ease; }
+        .plan-card.featured { border-color: #7c3aed; box-shadow: 0 0 30px rgba(124, 58, 237, 0.2); }
+        .floating { animation: floating 4s ease-in-out infinite; }
+        @keyframes floating { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+        .grid-pattern { background-image: radial-gradient(circle at 1px 1px, rgba(124,58,237,0.15) 1px, transparent 0); background-size: 40px 40px; }
+        .pulse-ring { animation: pulseRing 2.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+        @keyframes pulseRing { 0% { transform: scale(0.8); opacity: 0.8; } 100% { transform: scale(2); opacity: 0; } }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-200 overflow-x-hidden" x-data="{ mobileMenu: false }">
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 w-full z-50 bg-slate-900/80 backdrop-blur-xl border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-purple-700 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                    </div>
+                    <span class="font-bold text-white text-xl">Social<span class="text-violet-400">OSINT</span></span>
+                </div>
+                <div class="hidden md:flex items-center gap-6">
+                    <a href="#features" class="text-slate-400 hover:text-white text-sm transition-colors">Recursos</a>
+                    <a href="#pricing" class="text-slate-400 hover:text-white text-sm transition-colors">Preços</a>
+                    <a href="/login" class="text-slate-300 hover:text-white text-sm font-medium transition-colors">Entrar</a>
+                    <a href="/register" class="btn-primary text-white text-sm font-semibold px-5 py-2 rounded-full">
+                        Começar grátis
+                    </a>
+                </div>
+                <button @click="mobileMenu = !mobileMenu" class="md:hidden text-slate-400">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div x-show="mobileMenu" x-cloak class="md:hidden bg-slate-900 border-t border-slate-800 px-4 py-4 space-y-3">
+            <a href="#features" class="block text-slate-300 hover:text-white py-2">Recursos</a>
+            <a href="#pricing" class="block text-slate-300 hover:text-white py-2">Preços</a>
+            <a href="/login" class="block text-slate-300 hover:text-white py-2">Entrar</a>
+            <a href="/register" class="block btn-primary text-white text-center py-2.5 rounded-xl font-semibold">Começar grátis</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="gradient-bg grid-pattern min-h-screen flex items-center pt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <div class="inline-flex items-center gap-2 bg-violet-950/60 border border-violet-800/50 rounded-full px-4 py-1.5 mb-6">
+                        <div class="w-2 h-2 rounded-full bg-violet-400 animate-pulse"></div>
+                        <span class="text-violet-300 text-xs font-medium">Plataforma OSINT Profissional</span>
+                    </div>
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-tight mb-6">
+                        Inteligência de<br>
+                        <span class="gradient-text">Redes Sociais</span><br>
+                        com IA
+                    </h1>
+                    <p class="text-slate-400 text-lg mb-8 leading-relaxed max-w-lg">
+                        Analise perfis do Instagram e Twitter com IA local, detecte anomalias, bots e compra de seguidores. Relatórios profissionais em segundos.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="/register" class="btn-primary text-white font-bold px-8 py-4 rounded-2xl text-center text-lg">
+                            Começar Gratuitamente
+                            <svg class="w-5 h-5 inline ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                        </a>
+                        <a href="/login" class="border border-slate-700 hover:border-violet-600 text-slate-300 hover:text-white font-semibold px-8 py-4 rounded-2xl text-center text-lg transition-all">
+                            Já tenho conta
+                        </a>
+                    </div>
+                    <div class="flex items-center gap-6 mt-8">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-white">5</div>
+                            <div class="text-xs text-slate-500">Análises grátis</div>
+                        </div>
+                        <div class="w-px h-10 bg-slate-800"></div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-white">2</div>
+                            <div class="text-xs text-slate-500">Plataformas</div>
+                        </div>
+                        <div class="w-px h-10 bg-slate-800"></div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-white">IA</div>
+                            <div class="text-xs text-slate-500">Local & Privada</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero visual -->
+                <div class="relative floating">
+                    <div class="relative bg-slate-800/60 backdrop-blur border border-violet-800/30 rounded-2xl p-6 card-glow">
+                        <!-- Mock analysis result -->
+                        <div class="flex items-center gap-4 mb-5 pb-5 border-b border-slate-700">
+                            <div class="relative">
+                                <div class="w-14 h-14 rounded-full bg-gradient-to-br from-violet-500 to-pink-500 flex items-center justify-center">
+                                    <span class="text-white font-bold text-xl">J</span>
+                                </div>
+                                <div class="absolute -bottom-1 -right-1 w-5 h-5 bg-emerald-500 rounded-full border-2 border-slate-800 flex items-center justify-center">
+                                    <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-white">@joaosilva</div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs bg-pink-900/50 text-pink-300 px-2 py-0.5 rounded-full">Instagram</span>
+                                    <span class="text-xs bg-emerald-900/50 text-emerald-300 px-2 py-0.5 rounded-full">Verificado</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 mb-5">
+                            <div class="bg-slate-900/60 rounded-xl p-3 text-center">
+                                <div class="text-violet-400 font-bold text-lg">124K</div>
+                                <div class="text-xs text-slate-500">Seguidores</div>
+                            </div>
+                            <div class="bg-slate-900/60 rounded-xl p-3 text-center">
+                                <div class="text-purple-400 font-bold text-lg">892</div>
+                                <div class="text-xs text-slate-500">Seguindo</div>
+                            </div>
+                            <div class="bg-slate-900/60 rounded-xl p-3 text-center">
+                                <div class="text-pink-400 font-bold text-lg">347</div>
+                                <div class="text-xs text-slate-500">Posts</div>
+                            </div>
+                        </div>
+                        <div class="space-y-2 mb-5">
+                            <div class="flex items-center gap-2 bg-emerald-950/40 border border-emerald-800/40 rounded-lg px-3 py-2">
+                                <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span class="text-xs text-emerald-300">Perfil legítimo detectado</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-900/40 border border-slate-700/40 rounded-lg px-3 py-2">
+                                <div class="w-4 h-4 bg-violet-600 rounded flex-shrink-0 flex items-center justify-center">
+                                    <span class="text-white text-xs font-bold">AI</span>
+                                </div>
+                                <span class="text-xs text-slate-400">Relatório IA gerado com Ollama</span>
+                            </div>
+                        </div>
+                        <div class="text-xs text-slate-500 flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            Análise concluída em 3.2 segundos
+                        </div>
+                    </div>
+                    <!-- Floating badges -->
+                    <div class="absolute -top-4 -right-4 bg-violet-700 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg">
+                        Análise IA
+                    </div>
+                    <div class="absolute -bottom-4 -left-4 bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium px-3 py-1.5 rounded-full shadow-lg">
+                        100% Privado
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-24 bg-slate-950">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="text-violet-400 text-sm font-semibold uppercase tracking-widest">Recursos</span>
+                <h2 class="text-3xl md:text-4xl font-black text-white mt-2 mb-4">Tudo que você precisa para<br><span class="gradient-text">análise profissional</span></h2>
+                <p class="text-slate-400 max-w-xl mx-auto">Plataforma completa de OSINT para redes sociais com inteligência artificial local e relatórios detalhados.</p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="feature-card rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-violet-950 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </div>
+                    <h3 class="text-white font-bold text-lg mb-2">Análise Multi-plataforma</h3>
+                    <p class="text-slate-400 text-sm">Instagram e Twitter/X com extração automática de dados públicos, métricas completas e histórico de análises.</p>
+                </div>
+                <div class="feature-card rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-purple-950 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2h-2"/></svg>
+                    </div>
+                    <h3 class="text-white font-bold text-lg mb-2">IA Local com Ollama</h3>
+                    <p class="text-slate-400 text-sm">Relatórios gerados por IA rodando 100% localmente. Seus dados nunca saem do seu servidor. Privacidade total.</p>
+                </div>
+                <div class="feature-card rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-pink-950 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    </div>
+                    <h3 class="text-white font-bold text-lg mb-2">Detecção de Anomalias</h3>
+                    <p class="text-slate-400 text-sm">Algoritmos de detecção de compra de seguidores, bots, estratégias de follow/unfollow e comportamentos suspeitos.</p>
+                </div>
+                <div class="feature-card rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-950 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    </div>
+                    <h3 class="text-white font-bold text-lg mb-2">Gráficos e Métricas</h3>
+                    <p class="text-slate-400 text-sm">Visualizações interativas com Chart.js para seguidores, engajamento, taxa de crescimento e comparativos.</p>
+                </div>
+                <div class="feature-card rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-blue-950 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    </div>
+                    <h3 class="text-white font-bold text-lg mb-2">Seguro e Privado</h3>
+                    <p class="text-slate-400 text-sm">Autenticação JWT, dados criptografados, IA local. Nenhuma informação é enviada para terceiros.</p>
+                </div>
+                <div class="feature-card rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-amber-950 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    </div>
+                    <h3 class="text-white font-bold text-lg mb-2">Pagamento via PIX</h3>
+                    <p class="text-slate-400 text-sm">Integração completa com Mercado Pago. Pague via PIX e tenha seu plano ativado instantaneamente.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="py-24 bg-slate-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="text-violet-400 text-sm font-semibold uppercase tracking-widest">Preços</span>
+                <h2 class="text-3xl md:text-4xl font-black text-white mt-2 mb-4">Planos para <span class="gradient-text">todo perfil</span></h2>
+                <p class="text-slate-400">Comece grátis. Faça upgrade quando precisar.</p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Free -->
+                <div class="plan-card rounded-2xl p-6">
+                    <div class="mb-6">
+                        <h3 class="font-bold text-white text-xl mb-1">Gratuito</h3>
+                        <div class="text-4xl font-black text-white">R$0</div>
+                        <div class="text-slate-500 text-sm">/mês</div>
+                    </div>
+                    <ul class="space-y-2 mb-8">
+                        <li class="flex items-center gap-2 text-sm text-slate-300"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>5 análises/mês</li>
+                        <li class="flex items-center gap-2 text-sm text-slate-300"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Instagram + Twitter</li>
+                        <li class="flex items-center gap-2 text-sm text-slate-300"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Relatório básico</li>
+                    </ul>
+                    <a href="/register" class="block w-full text-center border border-slate-700 hover:border-violet-600 text-slate-300 hover:text-white py-3 rounded-xl font-semibold transition-all">Começar grátis</a>
+                </div>
+                <!-- Basic -->
+                <div class="plan-card rounded-2xl p-6">
+                    <div class="mb-6">
+                        <h3 class="font-bold text-white text-xl mb-1">Basic</h3>
+                        <div class="text-4xl font-black text-white">R$29<span class="text-lg text-slate-400">,90</span></div>
+                        <div class="text-slate-500 text-sm">/mês</div>
+                    </div>
+                    <ul class="space-y-2 mb-8">
+                        <li class="flex items-center gap-2 text-sm text-slate-300"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>50 análises/mês</li>
+                        <li class="flex items-center gap-2 text-sm text-slate-300"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Instagram + Twitter</li>
+                        <li class="flex items-center gap-2 text-sm text-slate-300"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Relatório com IA</li>
+                        <li class="flex items-center gap-2 text-sm text-slate-300"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Histórico completo</li>
+                    </ul>
+                    <a href="/register" class="block w-full text-center border border-slate-700 hover:border-violet-600 text-slate-300 hover:text-white py-3 rounded-xl font-semibold transition-all">Assinar</a>
+                </div>
+                <!-- Pro (Featured) -->
+                <div class="plan-card featured rounded-2xl p-6 relative">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-violet-600 text-white text-xs font-bold px-4 py-1 rounded-full">POPULAR</div>
+                    <div class="mb-6">
+                        <h3 class="font-bold text-white text-xl mb-1">Pro</h3>
+                        <div class="text-4xl font-black text-white">R$79<span class="text-lg text-slate-400">,90</span></div>
+                        <div class="text-slate-500 text-sm">/mês</div>
+                    </div>
+                    <ul class="space-y-2 mb-8">
+                        <li class="flex items-center gap-2 text-sm text-slate-300"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>200 análises/mês</li>
+                        <li class="flex items-center gap-2 text-sm text-slate-300"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Instagram + Twitter</li>
+                        <li class="flex items-center gap-2 text-sm text-slate-300"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Relatório avançado IA</li>
+                        <li class="flex items-center gap-2 text-sm text-slate-300"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Exportar PDF</li>
+                        <li class="flex items-center gap-2 text-sm text-slate-300"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Suporte prioritário</li>
+                    </ul>
+                    <a href="/register" class="block w-full text-center bg-violet-600 hover:bg-violet-500 text-white py-3 rounded-xl font-bold transition-all">Assinar Pro</a>
+                </div>
+                <!-- Enterprise -->
+                <div class="plan-card rounded-2xl p-6">
+                    <div class="mb-6">
+                        <h3 class="font-bold text-white text-xl mb-1">Enterprise</h3>
+                        <div class="text-4xl font-black text-white">R$199<span class="text-lg text-slate-400">,90</span></div>
+                        <div class="text-slate-500 text-sm">/mês</div>
+                    </div>
+                    <ul class="space-y-2 mb-8">
+                        <li class="flex items-center gap-2 text-sm text-slate-300"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>1000 análises/mês</li>
+                        <li class="flex items-center gap-2 text-sm text-slate-300"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Todas as plataformas</li>
+                        <li class="flex items-center gap-2 text-sm text-slate-300"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Acesso API</li>
+                        <li class="flex items-center gap-2 text-sm text-slate-300"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Relatórios ilimitados</li>
+                        <li class="flex items-center gap-2 text-sm text-slate-300"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Suporte dedicado</li>
+                    </ul>
+                    <a href="/register" class="block w-full text-center border border-slate-700 hover:border-violet-600 text-slate-300 hover:text-white py-3 rounded-xl font-semibold transition-all">Assinar</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 bg-slate-950">
+        <div class="max-w-3xl mx-auto px-4 text-center">
+            <h2 class="text-3xl md:text-4xl font-black text-white mb-4">Pronto para começar?</h2>
+            <p class="text-slate-400 mb-8 text-lg">Crie sua conta grátis e comece a analisar perfis agora mesmo. Sem cartão de crédito.</p>
+            <a href="/register" class="btn-primary inline-block text-white font-bold px-10 py-4 rounded-2xl text-lg">
+                Criar conta grátis
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-8">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-white">Social<span class="text-violet-400">OSINT</span></span>
+                <span class="text-slate-600">—</span>
+                <span class="text-slate-500 text-sm">Análise Profissional de Redes Sociais</span>
+            </div>
+            <div class="text-slate-600 text-sm">2024 SocialOSINT. Todos os direitos reservados.</div>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,247 @@
+{% extends "admin/base.html" %}
+{% block title %}Clientes{% endblock %}
+{% block page_title %}Gerenciar Clientes{% endblock %}
+
+{% block content %}
+<div class="p-4 lg:p-6 space-y-5" x-data="usersApp()">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <p class="text-slate-400 text-sm">{{ users|length }} cliente(s) cadastrado(s)</p>
+        </div>
+        <a href="/admin/users/new" class="btn-primary text-white text-sm font-semibold px-4 py-2 rounded-lg flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Novo Cliente
+        </a>
+    </div>
+
+    <!-- Search -->
+    <div class="card p-3">
+        <input type="text" id="search-input" placeholder="Buscar por nome ou e-mail..."
+            class="w-full bg-transparent text-sm text-white placeholder-slate-500 outline-none"
+            onkeyup="filterUsers(this.value)">
+    </div>
+
+    <!-- Table -->
+    <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full" id="users-table">
+                <thead>
+                    <tr class="border-b border-slate-700/50">
+                        <th class="text-left px-5 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Cliente</th>
+                        <th class="text-left px-5 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider hidden md:table-cell">Plano</th>
+                        <th class="text-left px-5 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider hidden lg:table-cell">Créditos</th>
+                        <th class="text-left px-5 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider hidden lg:table-cell">Cadastro</th>
+                        <th class="text-left px-5 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Status</th>
+                        <th class="text-right px-5 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Ações</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-700/40">
+                    {% for u in users %}
+                    <tr class="hover:bg-slate-800/30 transition-colors user-row" data-search="{{ u.name.lower() }} {{ u.email.lower() }}">
+                        <td class="px-5 py-3.5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center flex-shrink-0">
+                                    <span class="text-sm font-bold text-white">{{ u.name[0].upper() }}</span>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-white">{{ u.name }}</p>
+                                    <p class="text-xs text-slate-500">{{ u.email }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-5 py-3.5 hidden md:table-cell">
+                            <span class="text-xs font-medium text-slate-300 bg-slate-700/50 px-2 py-1 rounded-md">
+                                {% if u.plan %}{{ u.plan.name }}{% else %}Sem plano{% endif %}
+                            </span>
+                        </td>
+                        <td class="px-5 py-3.5 hidden lg:table-cell">
+                            <span class="text-sm font-bold text-blue-400">{{ u.credits }}</span>
+                        </td>
+                        <td class="px-5 py-3.5 hidden lg:table-cell">
+                            <span class="text-xs text-slate-500">{{ u.created_at.strftime('%d/%m/%Y') if u.created_at else '-' }}</span>
+                        </td>
+                        <td class="px-5 py-3.5">
+                            <span class="text-xs px-2.5 py-1 rounded-full font-semibold
+                                {% if u.is_active %}badge-active{% else %}badge-inactive{% endif %}">
+                                {{ 'Ativo' if u.is_active else 'Inativo' }}
+                            </span>
+                        </td>
+                        <td class="px-5 py-3.5 text-right">
+                            <div class="flex items-center justify-end gap-1">
+                                <!-- Adicionar Créditos -->
+                                <button onclick="openCreditsModal({{ u.id }}, '{{ u.name }}')"
+                                    class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-emerald-900/20 transition-colors" title="Adicionar créditos">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                                </button>
+                                <!-- Editar -->
+                                <button onclick="openEditModal({{ u.id }}, '{{ u.name }}', '{{ u.email }}', {{ u.credits }}, '{{ u.role.value }}')"
+                                    class="p-1.5 rounded-lg text-slate-400 hover:text-blue-400 hover:bg-blue-900/20 transition-colors" title="Editar">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                </button>
+                                <!-- Ativar/Desativar -->
+                                <button onclick="toggleUser({{ u.id }}, this)"
+                                    class="p-1.5 rounded-lg transition-colors {% if u.is_active %}text-slate-400 hover:text-amber-400 hover:bg-amber-900/20{% else %}text-slate-400 hover:text-emerald-400 hover:bg-emerald-900/20{% endif %}"
+                                    title="{{ 'Desativar' if u.is_active else 'Ativar' }}">
+                                    {% if u.is_active %}
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                                    {% else %}
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    {% endif %}
+                                </button>
+                                <!-- Excluir -->
+                                <button onclick="deleteUser({{ u.id }}, '{{ u.name }}')"
+                                    class="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-900/20 transition-colors" title="Excluir">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="px-5 py-12 text-center text-slate-600">Nenhum cliente cadastrado ainda.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Créditos -->
+<div id="credits-modal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-sm shadow-2xl">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-700">
+            <h3 class="font-semibold text-white">Adicionar Créditos</h3>
+            <button onclick="document.getElementById('credits-modal').classList.replace('flex','hidden')" class="text-slate-400 hover:text-white">✕</button>
+        </div>
+        <div class="px-6 py-5 space-y-4">
+            <p class="text-sm text-slate-400">Cliente: <span id="credits-user-name" class="text-white font-medium"></span></p>
+            <div>
+                <label class="text-xs text-slate-500 font-medium uppercase tracking-wider mb-1.5 block">Quantidade de Créditos</label>
+                <input type="number" id="credits-amount" value="10" min="1" max="9999"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-blue-500 outline-none">
+            </div>
+            <button onclick="addCredits()" class="w-full btn-primary text-white font-semibold py-2.5 rounded-lg text-sm">
+                Adicionar Créditos
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar -->
+<div id="edit-modal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-sm shadow-2xl">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-700">
+            <h3 class="font-semibold text-white">Editar Cliente</h3>
+            <button onclick="document.getElementById('edit-modal').classList.replace('flex','hidden')" class="text-slate-400 hover:text-white">✕</button>
+        </div>
+        <div class="px-6 py-5 space-y-4">
+            <input type="hidden" id="edit-user-id">
+            <div>
+                <label class="text-xs text-slate-500 font-medium uppercase tracking-wider mb-1.5 block">Nome</label>
+                <input type="text" id="edit-name" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-blue-500 outline-none">
+            </div>
+            <div>
+                <label class="text-xs text-slate-500 font-medium uppercase tracking-wider mb-1.5 block">Email</label>
+                <input type="email" id="edit-email" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-blue-500 outline-none">
+            </div>
+            <div>
+                <label class="text-xs text-slate-500 font-medium uppercase tracking-wider mb-1.5 block">Nova Senha (deixe em branco para não alterar)</label>
+                <input type="password" id="edit-password" placeholder="••••••••" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-blue-500 outline-none">
+            </div>
+            <button onclick="saveEdit()" class="w-full btn-primary text-white font-semibold py-2.5 rounded-lg text-sm">
+                Salvar Alterações
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+let selectedUserId = null;
+
+function filterUsers(q) {
+    q = q.toLowerCase();
+    document.querySelectorAll('.user-row').forEach(row => {
+        const s = row.dataset.search || '';
+        row.style.display = s.includes(q) ? '' : 'none';
+    });
+}
+
+function openCreditsModal(id, name) {
+    selectedUserId = id;
+    document.getElementById('credits-user-name').textContent = name;
+    document.getElementById('credits-amount').value = 10;
+    const m = document.getElementById('credits-modal');
+    m.classList.remove('hidden'); m.classList.add('flex');
+}
+
+function openEditModal(id, name, email, credits, role) {
+    selectedUserId = id;
+    document.getElementById('edit-user-id').value = id;
+    document.getElementById('edit-name').value = name;
+    document.getElementById('edit-email').value = email;
+    document.getElementById('edit-password').value = '';
+    const m = document.getElementById('edit-modal');
+    m.classList.remove('hidden'); m.classList.add('flex');
+}
+
+async function addCredits() {
+    const amount = parseInt(document.getElementById('credits-amount').value);
+    if (!amount || amount < 1) { showToast('Insira uma quantidade válida', 'error'); return; }
+    const resp = await adminFetch(`/api/admin/users/${selectedUserId}/credits`, 'POST', { credits: amount });
+    if (resp.ok) {
+        showToast(`${amount} créditos adicionados com sucesso!`, 'success');
+        document.getElementById('credits-modal').classList.replace('flex','hidden');
+        setTimeout(() => location.reload(), 1000);
+    } else {
+        const d = await resp.json();
+        showToast(d.detail || 'Erro ao adicionar créditos', 'error');
+    }
+}
+
+async function saveEdit() {
+    const id = document.getElementById('edit-user-id').value;
+    const name = document.getElementById('edit-name').value.trim();
+    const email = document.getElementById('edit-email').value.trim();
+    const password = document.getElementById('edit-password').value;
+    if (!name || !email) { showToast('Nome e email são obrigatórios', 'error'); return; }
+    const body = { name, email };
+    if (password) body.password = password;
+    const resp = await adminFetch(`/api/admin/users/${id}/edit`, 'POST', body);
+    if (resp.ok) {
+        showToast('Cliente atualizado!', 'success');
+        document.getElementById('edit-modal').classList.replace('flex','hidden');
+        setTimeout(() => location.reload(), 1000);
+    } else {
+        const d = await resp.json();
+        showToast(d.detail || 'Erro ao salvar', 'error');
+    }
+}
+
+async function toggleUser(id, btn) {
+    const resp = await adminFetch(`/api/admin/users/${id}/toggle`, 'POST');
+    if (resp.ok) {
+        showToast('Status alterado!', 'success');
+        setTimeout(() => location.reload(), 800);
+    } else {
+        showToast('Erro ao alterar status', 'error');
+    }
+}
+
+async function deleteUser(id, name) {
+    if (!confirm(`Tem certeza que deseja excluir o cliente "${name}"? Esta ação não pode ser desfeita.`)) return;
+    const resp = await adminFetch(`/api/admin/users/${id}/delete`, 'DELETE');
+    if (resp.ok) {
+        showToast('Cliente excluído!', 'success');
+        setTimeout(() => location.reload(), 800);
+    } else {
+        const d = await resp.json();
+        showToast(d.detail || 'Erro ao excluir', 'error');
+    }
+}
+</script>
+{% endblock %}
